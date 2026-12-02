@@ -1,0 +1,108 @@
+{% extends "admin/base.html" %}
+{% from "verified_code.html" import code_lines, content_changed_notice, verbalization_examples %}
+{% block admin_title %}Factual case{% endblock %}
+{% block admin_description %}{{ case_record.id }}{% endblock %}
+
+{% block admin_content %}
+<div class="spread-row">
+  <a class="btn" data-variant="ghost" href="{{ url_for('admin.cases') }}">Back to cases</a>
+  {{ status_badge('ready' if case_record.ready else 'draft') }}
+</div>
+
+<section class="card section-panel">
+  <form method="post" class="form-grid" action="{{ url_for('admin.save_case', case_id=case_record.id) }}">
+    {{ csrf_field() }}
+    {% if error %}<p role="alert">{{ error }}</p>{% endif %}
+    <label>
+      Narrative
+      <textarea class="textarea" name="facts" rows="9" required>{{ fields.facts }}</textarea>
+    </label>
+    <label>
+      Question
+      <textarea class="textarea" name="query" rows="2" required>{{ fields.query }}</textarea>
+    </label>
+    <label>
+      Reference answer
+      <select class="select" name="label" required>
+        {% for label in ('yes', 'no') %}
+          <option value="{{ label }}"{% if fields.label == label %} selected{% endif %}>{{ label|title }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <div class="form-actions">
+      <button class="btn" data-variant="primary" type="submit">Save</button>
+      <button class="btn" data-variant="outline" type="submit" name="readiness"
+              formaction="{{ url_for('admin.case_readiness', case_id=case_record.id) }}"
+              value="{{ 'draft' if case_record.ready else 'ready' }}">
+        {{ 'Return to Draft' if case_record.ready else 'Mark Ready' }}
+      </button>
+    </div>
+  </form>
+</section>
+
+<section class="card section-panel" aria-labelledby="case-judgment-heading">
+  <h2 id="case-judgment-heading">Last verifier judgment</h2>
+  {% set judgment = case_record.llm_review %}
+  {% if judgment is none %}
+    <p class="subtle">No review yet.</p>
+  {% else %}
+    <dl class="form-grid">
+      <div class="spread-row"><dt>Answer</dt><dd>{{ judgment.label|title if judgment.label else '—' }}</dd></div>
+      <div class="spread-row"><dt>Ambiguous</dt><dd>{{ 'Yes' if judgment.ambiguous else 'No' }}</dd></div>
+      <div class="spread-row"><dt>Abstained</dt><dd>{{ 'Yes' if judgment.abstained else 'No' }}</dd></div>
+      <div class="spread-row"><dt>Confidence</dt><dd>{{ judgment.confidence|title if judgment.confidence else '—' }}</dd></div>
+    </dl>
+  {% endif %}
+</section>
+{% if verified %}
+  <section class="card section-panel" aria-labelledby="case-coverage-heading">
+    <div class="spread-row">
+      <h2 id="case-coverage-heading">Rule coverage</h2>
+      <a class="btn" data-variant="outline" href="{{ url_for('admin.case_code', case_id=case_record.id) }}">View governing code</a>
+    </div>
+    {{ content_changed_notice(verified) }}
+    <div class="table-container" role="region" aria-label="Case rule coverage" tabindex="0">
+      <table class="table admin-table">
+        <thead><tr><th scope="col">Rule check</th><th scope="col">Role</th><th scope="col">Source citations</th></tr></thead>
+        <tbody>
+        {% for row in verified.coverage %}
+          <tr>
+            <th scope="row">{{ row.label }}</th>
+            <td>{{ row.role }}</td>
+            <td>
+              <ul class="verified-citations">
+                {% for citation in row.citations %}
+                  <li>
+                    {% if citation.rule_id %}
+                      <a href="{{ url_for('preparation.rule_editor', rule_id=citation.rule_id) }}">{{ citation.text }}</a>
+                    {% else %}
+                      {{ citation.text }} <span class="subtle">· Source unavailable</span>
+                    {% endif %}
+                  </li>
+                {% endfor %}
+              </ul>
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  <section class="card section-panel" aria-labelledby="case-verified-code-heading">
+    <h2 id="case-verified-code-heading">Verified facts and query</h2>
+    {% for representation in verified.representations %}
+      <section class="verified-representation">
+        <h3>{{ representation.language }}</h3>
+        <div class="preparation-editor-grid">
+          <div>
+            {{ code_lines(representation) }}
+            <h3>Query</h3>
+            <pre class="preparation-reference" aria-label="{{ representation.language }} query"><code>{{ representation.query }}</code></pre>
+          </div>
+          {% if representation.examples %}<div>{{ verbalization_examples(representation) }}</div>{% endif %}
+        </div>
+      </section>
+    {% endfor %}
+  </section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,77 @@
+{% extends "admin/base.html" %}
+{% from "preparation/macros.html" import original_code_references, source_provenance, superseded_notice %}
+{% from "verified_code.html" import verbalization_examples %}
+{% block admin_title %}{{ 'Rule ' ~ rule_number if rule_number is not none else 'Original passage' }} · Unit {{ unit.slot }} · Code{% endblock %}
+{% block admin_description %}{{ rule.source.title }} · {{ source_reference(rule.section_key) }} · Code drafts and verbalization{% endblock %}
+{% block admin_content %}
+<script id="unit-code-data" type="application/json">{{ boot|tojson }}</script>
+{% if rule.superseded_by_id %}{{ superseded_notice(rule) }}{% endif %}
+<div class="spread-row preparation-toolbar">
+  <a class="btn" data-variant="outline" href="{{ url_for('preparation.units', **list_args) }}">← Units</a>
+  <span class="subtle">{{ rule.dataset.key }} · {{ rule.disposition|title }} · Unit revision {{ unit.revision }}</span>
+</div>
+<section class="card section-panel">
+  <h2>Source unit</h2>
+  {% if unit.active %}
+    <p class="subtle">[{{ unit.start }}, {{ unit.end }}) · {{ unit.end - unit.start }} code points</p>
+  {% else %}
+    <p class="subtle">This unit is disabled. Earlier saved values remain in history.</p>
+  {% endif %}
+  <pre id="unit-source-excerpt" class="preparation-slice">{{ quote }}</pre>
+  {{ source_provenance(rule) }}
+</section>
+{% if verified_modules %}
+  <section class="card section-panel" aria-labelledby="unit-verified-modules-heading">
+    <h2 id="unit-verified-modules-heading">Verified rule modules</h2>
+    {% for module in verified_modules %}
+      {% set code_page = url_for('preparation.verified_rule_module', module_id=module.id) %}
+      <div class="verified-representation">
+        <a href="{{ code_page }}">{{ module.name }} · {{ module.language }}</a>
+        {% if module.examples %}<details><summary>Rule verbalizations</summary>
+          {{ verbalization_examples(module, code_page) }}
+        </details>{% endif %}
+      </div>
+    {% endfor %}
+  </section>
+{% endif %}
+{% for key, name in languages.items() %}
+  {% set draft = drafts[key] %}
+  <section class="card section-panel" data-language="{{ key }}">
+    <h2>{{ name }}</h2>
+    <form data-code-editor="{{ key }}" aria-label="{{ name }} code editor">
+      <div class="preparation-editor-grid">
+        <div>
+          <h3>Unit code</h3>
+          <p data-code-alignment class="subtle">{{ draft.alignment_status|replace('_', ' ') }}</p>
+          <p data-code-empty {% if draft.code_text %}hidden{% endif %}>No saved {{ name }} unit code.</p>
+          <p data-code-stale {% if draft.alignment_status != 'needs_review' %}hidden{% endif %}>The source boundaries changed after this code was saved.</p>
+          <label for="unit-code-{{ key }}" class="sr-only">{{ name }} unit code</label>
+          <textarea id="unit-code-{{ key }}" data-code-input class="textarea preparation-code" rows="12" spellcheck="false" maxlength="200000" disabled>{{ draft.code_text }}</textarea>
+          <div class="inline-actions preparation-save-row">
+            <button class="btn" data-variant="primary" type="submit" disabled>Save {{ name }}</button>
+            <span data-editor-status role="status" aria-live="polite">Saved revision {{ draft.revision }} · explicit save</span>
+          </div>
+        </div>
+        <div>
+          <h3>Verbalization</h3>
+          <p data-generation-status class="subtle">{{ draft.verbalization.status }}</p>
+          {% if draft.verbalization.text is none %}<p>No saved {{ name }} verbalization.</p>{% endif %}
+          <p data-generation-stale {% if draft.verbalization.status != 'stale' %}hidden{% endif %}>This output belongs to an earlier unit or code revision.</p>
+          <label for="unit-verbalization-{{ key }}" class="sr-only">{{ name }} verbalization</label>
+          <textarea id="unit-verbalization-{{ key }}" data-verbalization class="textarea preparation-code" rows="12" readonly>{{ draft.verbalization.text if draft.verbalization.text is not none else '' }}</textarea>
+          <div class="inline-actions preparation-save-row">
+            <button class="btn" data-variant="outline" type="button" disabled aria-label="Verbalize {{ name }}" title="Verbalization is not implemented yet.">Verbalize</button>
+          </div>
+        </div>
+      </div>
+    </form>
+  </section>
+{% endfor %}
+<section class="card section-panel">
+  <p class="subtle">These imported modules provide the original code for the whole rule. Saved unit representations appear above.</p>
+  {{ original_code_references(references, languages) }}
+</section>
+<section class="card section-panel">
+  <details><summary>Unit history</summary>{{ audit_history(events, people) }}</details>
+</section>
+{% endblock %}

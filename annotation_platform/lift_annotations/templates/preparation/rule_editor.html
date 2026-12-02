@@ -1,0 +1,66 @@
+{% extends "admin/base.html" %}
+{% from "preparation/macros.html" import original_code_references, source_provenance %}
+{% block admin_title %}Rule {{ rule_number }} · Units{% endblock %}
+{% block admin_description %}{{ rule.source.title }} · {{ source_reference(rule.section_key) }}{% if rule.heading and rule.heading != rule.section_key %} · {{ rule.heading }}{% endif %}{% endblock %}
+{% block admin_content %}
+<script id="unit-editor-data" type="application/json">{{ boot|tojson }}</script>
+<div class="spread-row preparation-toolbar">
+  <a class="btn" data-variant="outline" href="{{ url_for('preparation.rules', dataset=rule.dataset_id) }}">← Rules</a>
+  <span class="subtle">{{ rule.dataset.key }} · edition {{ rule.source.edition }} · saved revision <span id="rule-revision">{{ rule.revision }}</span></span>
+</div>
+<form id="unit-editor" novalidate>
+  <div class="preparation-editor-grid">
+    <section class="card section-panel">
+      <div class="spread-row">
+        <h2>Original rule</h2>
+        <span class="badge" data-variant="outline">{{ rule.text|length }} code points</span>
+      </div>
+      <p class="subtle">Enter each unit's start and end below. Start is zero-based; end is excluded. Source highlights preview your inputs.</p>
+      <div id="unit-source" class="preparation-source-text" tabindex="0">{{ rule.text }}</div>
+      {{ source_provenance(rule) }}
+    </section>
+    <section class="card section-panel">
+      <h2>Five unit slots</h2>
+      <p class="subtle">Each unit is one continuous range. Gaps and overlaps are allowed. Saving an unchecked unit clears its current code and verbalization; history keeps earlier versions.</p>
+      <div class="preparation-slot-list">
+        {% for row in boot.rule.units %}
+          <fieldset id="unit-{{ row.slot }}" class="preparation-slot" data-slot="{{ row.slot }}">
+            <legend>
+              <label><input class="input" type="checkbox" data-active {% if row.active %}checked{% endif %}> Unit {{ row.slot }}</label>
+            </legend>
+            {% set unit_code_url = url_for('preparation.unit_code', unit_id=row.id) %}
+            <a class="btn" data-variant="outline" data-unit-code-link data-url="{{ unit_code_url }}"
+               {% if row.active %}href="{{ unit_code_url }}"{% else %}hidden{% endif %}>Open Unit {{ row.slot }} code</a>
+            <div class="preparation-bounds">
+              <label>Start <input class="input" type="number" data-start min="0" max="{{ rule.text|length }}" step="1" aria-label="Unit {{ row.slot }} start" value="{{ row.start if row.start is not none else '' }}" {% if not row.active %}disabled{% endif %}></label>
+              <label>End <input class="input" type="number" data-end min="1" max="{{ rule.text|length }}" step="1" aria-label="Unit {{ row.slot }} end" value="{{ row.end if row.end is not none else '' }}" {% if not row.active %}disabled{% endif %}></label>
+            </div>
+            <p data-range-message class="subtle"></p>
+            <pre data-slice class="preparation-slice"></pre>
+          </fieldset>
+        {% endfor %}
+      </div>
+      <div class="form-grid">
+        <label>Inclusion
+          <select id="rule-disposition" class="select">
+            {% for value in inclusion_decisions %}<option value="{{ value }}" {% if value == rule.disposition %}selected{% endif %}>{{ value|title }}</option>{% endfor %}
+          </select>
+        </label>
+        <label>Reason (required when excluded)
+          <textarea id="rule-reason" class="textarea" rows="2" maxlength="10000">{{ rule.disposition_reason }}</textarea>
+        </label>
+      </div>
+    </section>
+  </div>
+  <div class="inline-actions preparation-save-row">
+    <button class="btn" data-variant="primary" type="submit">Save all units</button>
+    <span id="editor-status" data-editor-status role="status" aria-live="polite">Saved · changes need an explicit save</span>
+  </div>
+</form>
+<section class="card section-panel">
+  {{ original_code_references(references, languages) }}
+</section>
+<section class="card section-panel">
+  <details><summary>Unit definition history</summary>{{ audit_history(events, people) }}</details>
+</section>
+{% endblock %}

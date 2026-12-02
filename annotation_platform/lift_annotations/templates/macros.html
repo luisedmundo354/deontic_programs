@@ -1,0 +1,50 @@
+{% macro annotation_panel(side, title, text, labels, editable=True) -%}
+<section class="card text-panel {{ side }}-panel" aria-labelledby="{{ side }}-heading">
+  <div class="panel-heading">
+    <h2 id="{{ side }}-heading">{{ title }}</h2>
+  </div>
+
+  {% if editable %}
+  <div class="annotation-toolbar" role="group" aria-label="{{ title }} issue type">
+    {% for issue_label in labels %}
+      <button class="btn" data-variant="outline" type="button"
+              data-side="{{ side }}" data-label="{{ issue_label }}"
+              aria-pressed="{{ 'true' if loop.first else 'false' }}">
+        <span class="label-dot {{ issue_label }}" aria-hidden="true"></span>{{ issue_label|title }}
+      </button>
+    {% endfor %}
+  </div>
+  {% endif %}
+
+  {# Exact text: indentation or wrappers here change annotation offsets. #}
+  <div
+    class="text-content"
+    id="{{ side }}-text"
+    tabindex="0"
+    aria-label="{{ title }} text{{ '; select a passage to highlight' if editable else '; read-only' }}"
+  >{{ text }}</div>
+
+</section>
+{%- endmacro %}
+
+{% macro highlights_table(body_id=None) -%}
+<div class="table-container highlights-scroll" tabindex="0" role="region" aria-label="Highlights table">
+  <table class="table highlights-table">
+    <thead><tr>
+      <th scope="col">Type</th>
+      <th scope="col">Passage</th>
+      <th scope="col" class="highlight-actions"><span class="sr-only">Actions</span></th>
+    </tr></thead>
+    <tbody{% if body_id %} id="{{ body_id }}"{% endif %}>{{ caller() if caller is defined }}</tbody>
+  </table>
+</div>
+{%- endmacro %}
+
+{% macro highlight_type(label='', side='') -%}
+<td class="highlight-type">
+  <span class="badge highlight-tag" data-variant="outline" data-issue-label>{{ label|title }}</span>
+  <small class="highlight-side" data-issue-side data-side="{{ side }}">
+    {{ 'Original rule' if side == 'source' else 'Representation' if side == 'representation' else '' }}
+  </small>
+</td>
+{%- endmacro %}

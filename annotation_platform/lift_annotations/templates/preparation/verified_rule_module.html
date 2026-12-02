@@ -1,0 +1,10 @@
+{% extends "admin/base.html" %}
+{% from "verified_code.html" import code_lines, verbalization_examples %}
+{% block admin_title %}{{ module.name }}{% endblock %}
+{% block admin_description %}{{ module.language }} · Verified rule module{% endblock %}
+{% block admin_content %}
+<section class="card section-panel">
+  {{ verbalization_examples(module) }}
+  {{ code_lines(module) }}
+</section>
+{% endblock %}

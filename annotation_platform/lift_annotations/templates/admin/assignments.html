@@ -1,0 +1,120 @@
+{% extends "admin/base.html" %}
+{% block admin_title %}Assignments{% endblock %}
+{% block admin_description %}{% endblock %}
+
+{% block admin_content %}
+<section class="card section-panel">
+  <h2>Create assignments</h2>
+  <p class="subtle">
+    Choose a document OR individual items. The target is the total distinct reviewers per item,
+    including existing assignments. New work is balanced across your selected active reviewers.
+    Submitted reviews from inactive accounts still count; their unfinished work does not.
+  </p>
+  <form method="post" action="{{ url_for('admin.add_assignments') }}">
+    {{ csrf_field() }}
+    <div class="form-grid">
+      <label>
+        Whole document
+        <select class="select" name="document_id">
+          <option value="">Choose individual items below instead</option>
+          {% for document in documents %}
+            <option value="{{ document.id }}">{{ document.title }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <label>
+        Reviews per item
+        <input class="input" name="target_count" type="number" min="1" value="2" required>
+      </label>
+    </div>
+    <details class="admin-choice-section">
+      <summary>Choose individual included items</summary>
+      <fieldset class="admin-choices">
+        <legend class="sr-only">Individual items</legend>
+        {% for item in items %}
+          <label>
+            <input class="input" type="checkbox" name="item_ids" value="{{ item.id }}">
+            <span>Rule {{ indices[item.id] }} · {{ item.title }} <small>{{ item.document.title }}</small></span>
+          </label>
+        {% else %}
+          <p>No included items available.</p>
+        {% endfor %}
+      </fieldset>
+    </details>
+    <fieldset class="admin-choices">
+      <legend>Reviewer pool · select at least one</legend>
+      {% for person in users if person.active %}
+        <label>
+          <input class="input" type="checkbox" name="user_ids" value="{{ person.id }}">
+          <span>{{ person.username }} <small>{{ person.role }}</small></span>
+        </label>
+      {% endfor %}
+    </fieldset>
+    <button class="btn" data-variant="primary" type="submit">Fill assignment target</button>
+  </form>
+</section>
+
+<section class="card section-panel">
+  <h2>Assignments and reviews</h2>
+  <form class="admin-filters" method="get">
+    <label>
+      Document
+      <select class="select" name="document">
+        <option value="">All documents</option>
+        {% for document in documents %}
+          <option value="{{ document.id }}"{% if filters.document == document.id %} selected{% endif %}>{{ document.title }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>
+      Reviewer
+      <select class="select" name="user">
+        <option value="">All reviewers</option>
+        {% for person in users %}
+          <option value="{{ person.id }}"{% if filters.user == person.id %} selected{% endif %}>{{ person.username }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>
+      Status
+      <select class="select" name="status">
+        <option value="">All statuses</option>
+        {% for status in statuses %}
+          <option value="{{ status }}"{% if filters.status == status %} selected{% endif %}>{{ status|replace('_', ' ')|title }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <button class="btn" data-variant="outline" type="submit">Filter</button>
+    <a class="btn" data-variant="ghost" href="{{ url_for('admin.assignments') }}">Reset</a>
+  </form>
+  <div class="table-container" tabindex="0" aria-label="Assignments table" role="region">
+    <table class="table admin-table">
+      <thead>
+        <tr>
+          <th scope="col">Item / document</th>
+          <th scope="col">Reviewer</th>
+          <th scope="col">Status</th>
+          <th scope="col">Inclusion</th>
+          <th scope="col">Review</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in rows %}
+          <tr>
+            <th scope="row">Rule {{ indices[row.item.id] }} · {{ row.item.title }}<small>{{ row.item.document.title }}</small></th>
+            <td>
+              {{ people[row.user_id].username }}
+              {% if not people[row.user_id].active %}<small>Inactive account</small>{% endif %}
+            </td>
+            <td>{{ status_badge(row.status) }}</td>
+            <td>{{ status_badge(row.item.disposition) }}</td>
+            <td><a href="{{ url_for('admin.inspect', assignment_id=row.id) }}">Inspect review →</a></td>
+          </tr>
+        {% else %}
+          <tr><td colspan="5">No assignments match these filters.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

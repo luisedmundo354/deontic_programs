@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "ui.html" import csrf_field with context %}
+{% block title %}Sign in · DeonticBench{% endblock %}
+
+{% block content %}
+<div class="login-layout">
+  <section class="card login-card" aria-labelledby="login-heading">
+    <h1 id="login-heading">Sign in</h1>
+    {% if error %}<div class="alert" data-variant="destructive" role="alert">{{ error }}</div>{% endif %}
+    <form method="post" class="form-stack">
+      {{ csrf_field() }}
+      <div class="field">
+        <label for="username">Username</label>
+        <input class="input" id="username" name="username" type="text"
+               autocomplete="username" maxlength="64" required autofocus>
+      </div>
+      <div class="field">
+        <label for="password">Password</label>
+        <input class="input" id="password" name="password" type="password"
+               autocomplete="current-password" required>
+      </div>
+      <button class="btn" type="submit">Sign in</button>
+    </form>
+    <p class="subtle">Need access? Ask your project administrator.</p>
+  </section>
+</div>
+{% endblock %}

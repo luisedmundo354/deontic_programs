@@ -1,0 +1,6 @@
+{% extends "admin/base.html" %}
+{% block admin_title %}This change needs another look.{% endblock %}
+{% block admin_content %}
+<div class="alert" data-variant="destructive" role="alert">{{ message }}</div>
+<p>No part of this action was saved. Use the navigation above to return and try again.</p>
+{% endblock %}

@@ -1,0 +1,8 @@
+{
+  "max_unit_slots": 5,
+  "index_convention": "unicode_code_points_zero_based_end_exclusive",
+  "unit_colors": ["#71c9bc", "#aaa2e1", "#78b8e0", "#e8b963", "#e59aab"],
+  "density": "compact",
+  "page_size": 25,
+  "preview_characters": 130
+}

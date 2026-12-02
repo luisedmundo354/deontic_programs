@@ -1,0 +1,32 @@
+{% extends "admin/base.html" %}
+{% from "preparation/macros.html" import original_code_references, source_provenance, superseded_notice %}
+{% block admin_title %}Original passage · {{ source_reference(rule.section_key) }}{% endblock %}
+{% block admin_description %}{{ rule.source.title }} · {{ rule.heading }}{% endblock %}
+{% block admin_content %}
+{{ superseded_notice(rule) }}
+<section class="card section-panel">
+  <h2>Original rule</h2>
+  <pre class="preparation-slice">{{ rule.text }}</pre>
+  <p>{{ rule.disposition|title }}{% if rule.disposition_reason %} · {{ rule.disposition_reason }}{% endif %}</p>
+  {{ source_provenance(rule) }}
+</section>
+<section class="card section-panel">
+  <h2>Preserved units</h2>
+  {% for unit in rule.units %}
+    <div class="preparation-slot">
+      <h3>Unit {{ unit.slot }} · {{ 'Active at combination' if unit.active else 'Disabled' }}</h3>
+      {% if unit.active %}
+        <p class="subtle">[{{ unit.start }}, {{ unit.end }}) · saved unit revision {{ unit.revision }}</p>
+        <pre class="preparation-slice">{{ rule.text[unit.start:unit.end] }}</pre>
+      {% endif %}
+      <a class="btn" data-variant="outline" href="{{ url_for('preparation.unit_code', unit_id=unit.id) }}">Open code</a>
+    </div>
+  {% endfor %}
+</section>
+<section class="card section-panel">
+  {{ original_code_references(references, languages) }}
+</section>
+<section class="card section-panel">
+  <details><summary>Unit definition history</summary>{{ audit_history(events, people) }}</details>
+</section>
+{% endblock %}

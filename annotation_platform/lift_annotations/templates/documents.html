@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% from "ui.html" import page_heading, progress_bar, status_badge %}
+
+{% block content %}
+<div class="page-container documents-page">
+  {{ page_heading('Your documents') }}
+  <dl class="summary-metrics" aria-label="Assignment summary">
+    <div><dt>Documents assigned</dt><dd>{{ cards|length }}</dd></div>
+    <div><dt>Reviews submitted</dt><dd>{{ done }} / {{ total }}</dd></div>
+    <div><dt>Reviews remaining</dt><dd>{{ total-done }}</dd></div>
+  </dl>
+  <ul class="document-list" aria-label="Assigned documents">
+    {% for document_row in cards %}
+      <li class="document-row">
+        <div class="document-title">
+          <h2>{{ document_row.document.title }}</h2>
+          <p class="subtle">{{ document_row.document.source_label }}</p>
+        </div>
+        <div>{{ status_badge('Complete' if document_row.done == document_row.total else 'In progress' if document_row.done else 'Ready to begin') }}</div>
+        <div class="document-progress">
+          <p>{{ document_row.done }} of {{ document_row.total }} submitted · {{ document_row.percent }}%</p>
+          {{ progress_bar(document_row.percent) }}
+        </div>
+        <a class="btn" data-variant="outline" href="{{ url_for('work.review', assignment_id=document_row.resume.id) }}">
+          {{ 'View your reviews' if document_row.done == document_row.total else 'Continue reviewing' if document_row.done else 'Start reviewing' }}
+        </a>
+      </li>
+    {% else %}
+      <li class="empty-state">
+        <h2>No documents assigned</h2>
+        <p>Ask your project administrator to add your review assignments.</p>
+      </li>
+    {% endfor %}
+  </ul>
+</div>
+{% endblock %}

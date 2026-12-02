@@ -1,0 +1,163 @@
+/* Small shared density/layout adjustments to Basecoat primitives. */
+.card {
+  gap: 0;
+  padding: 0;
+  min-width: 0;
+  box-shadow: 0 0 0 1px var(--border);
+}
+
+.btn {
+  height: auto;
+  min-height: 36px;
+  padding-block: var(--space-2);
+  white-space: normal;
+  text-align: center;
+}
+
+.badge {
+  border-radius: 2px;
+}
+.progress {
+  border-radius: 2px;
+}
+.select {
+  width: 100%;
+}
+.textarea {
+  resize: vertical;
+  field-sizing: fixed;
+}
+.input,
+.select,
+.textarea {
+  max-width: 100%;
+}
+
+.form-stack,
+.field {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.form-stack {
+  gap: var(--space-4);
+}
+.field > label {
+  font-weight: 500;
+}
+
+.summary-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-6) var(--space-8);
+  padding-block: var(--space-4);
+  margin: 0 0 var(--space-6);
+  border-block: 1px solid var(--border);
+}
+
+.summary-metrics dt {
+  color: var(--muted-foreground);
+  font-size: .75rem;
+}
+
+.summary-metrics dd {
+  margin: var(--space-1) 0 0;
+  font-size: 1.125rem;
+  font-weight: 600;
+}
+
+.empty-state {
+  padding-block: var(--space-6);
+}
+.empty-state p {
+  margin-top: var(--space-2);
+}
+
+.section-panel {
+  padding: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+
+.section-panel h2,
+.section-panel h3,
+.section-panel p {
+  margin-bottom: var(--space-2);
+}
+
+.section-panel details {
+  margin-top: var(--space-3);
+}
+.section-panel summary {
+  font-weight: 500;
+}
+
+.inline-actions,
+.spread-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  min-width: 0;
+}
+
+.spread-row {
+  justify-content: space-between;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-4);
+  align-items: start;
+  margin-top: var(--space-4);
+}
+
+.form-grid label {
+  display: grid;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.form-actions {
+  grid-column: 1 / -1;
+}
+.table-container {
+  min-width: 0;
+}
+
+/* Issue colors carry meaning across annotator and admin inspection. */
+.label-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.label-dot.missing {
+  background: #30806b;
+}
+.label-dot.unsupported {
+  background: #7151b5;
+}
+.label-dot.incorrect {
+  background: #92600b;
+}
+
+@media (max-width: 767px) {
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .btn,
+  .input:not([type='checkbox']):not([type='radio']),
+  .select {
+    min-height: 44px;
+  }
+
+  .input:not([type='checkbox']):not([type='radio']),
+  .select,
+  .textarea {
+    font-size: 1rem;
+  }
+}

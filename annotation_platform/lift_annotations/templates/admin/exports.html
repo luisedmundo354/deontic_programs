@@ -1,0 +1,20 @@
+{% extends "admin/base.html" %}
+{% block admin_title %}Exports{% endblock %}
+{% block admin_description %}Download a consistent snapshot of the whole project, including inactive and excluded work.{% endblock %}
+
+{% block admin_content %}
+<div class="admin-export-grid">
+  <section class="card section-panel">
+    <h2>Detailed JSON</h2>
+    <p>Prepared texts and code, content hashes, inclusion reasons, accounts, assignments, current reviews, exact spans, links, and full audit history.</p>
+    <p class="subtle">Schema version 1. Previous submissions and reopening snapshots are retained. Passwords and password hashes are omitted.</p>
+    <a class="btn" data-variant="primary" href="{{ url_for('admin.download', format='json') }}">Download JSON ↓</a>
+  </section>
+  <section class="card section-panel">
+    <h2>Summary CSV</h2>
+    <p>One row per assignment with document, item, reviewer, status, inclusion, saved revision, rating, and issue counts for both texts.</p>
+    <p class="subtle">Includes withdrawn assignments and inactive accounts. Historical submissions are marked even when withdrawn. Spreadsheet formula prefixes are escaped.</p>
+    <a class="btn" data-variant="primary" href="{{ url_for('admin.download', format='csv') }}">Download CSV ↓</a>
+  </section>
+</div>
+{% endblock %}

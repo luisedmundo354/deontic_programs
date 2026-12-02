@@ -1,0 +1,27 @@
+{% extends "admin/base.html" %}
+{% block admin_title %}Cases{% endblock %}
+
+{% block admin_content %}
+<section class="card section-panel">
+  {% if case_records %}
+    <div class="table-container" role="region" aria-label="Factual cases" tabindex="0">
+      <table class="table admin-table">
+        <thead>
+          <tr><th scope="col">Case</th><th scope="col">Question</th><th scope="col">Status</th></tr>
+        </thead>
+        <tbody>
+          {% for case_record in case_records %}
+            <tr>
+              <th scope="row"><a href="{{ url_for('admin.case_detail', case_id=case_record.id) }}">{{ case_record.id }}</a></th>
+              <td>{{ case_record.query }}</td>
+              <td>{{ status_badge('ready' if case_record.ready else 'draft') }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <p class="subtle">No factual cases yet.</p>
+  {% endif %}
+</section>
+{% endblock %}

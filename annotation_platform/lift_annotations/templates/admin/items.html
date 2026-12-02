@@ -1,0 +1,82 @@
+{% extends "admin/base.html" %}
+{% block admin_title %}Inclusion{% endblock %}
+{% block admin_description %}Excluded items are hidden from active queues. Reviews and history are retained.{% endblock %}
+
+{% block admin_content %}
+<section class="card section-panel">
+  <form class="admin-filters" method="get">
+    <label>
+      Document
+      <select class="select" name="document">
+        <option value="">All documents</option>
+        {% for document in documents %}
+          <option value="{{ document.id }}"{% if filters.document == document.id %} selected{% endif %}>{{ document.title }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <label>
+      Inclusion
+      <select class="select" name="disposition">
+        <option value="">All decisions</option>
+        {% for value in dispositions %}
+          <option value="{{ value }}"{% if filters.disposition == value %} selected{% endif %}>{{ value|title }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <button class="btn" data-variant="outline" type="submit">Filter</button>
+    <a class="btn" data-variant="ghost" href="{{ url_for('admin.items') }}">Reset</a>
+  </form>
+</section>
+
+<section class="card section-panel">
+  <div class="table-container" tabindex="0" aria-label="Inclusion table" role="region">
+    <table class="table admin-table admin-inclusion-table">
+      <thead>
+        <tr><th scope="col">Rule</th><th scope="col">Decision</th><th scope="col">Reason · required for excluded</th><th scope="col">Action</th></tr>
+      </thead>
+      {% for group in item_groups %}
+        <tbody>
+          <tr class="admin-document-heading"><th colspan="4" scope="rowgroup">{{ group[0].document.title }}</th></tr>
+          {% for item in group %}
+            {% set form_id = 'inclusion-' ~ item.id %}
+            <tr data-item-id="{{ item.id }}">
+              <th scope="row" class="inclusion-rule">
+                <strong>Rule {{ indices[item.id] }}</strong>
+                <small>{{ item.title }}</small>
+                <details>
+                  <summary>Read the prepared pair</summary>
+                  <div class="admin-text-pair">
+                    <div><h3>Original rule</h3><p>{{ item.source_text }}</p></div>
+                    <div><h3>Representation</h3><p>{{ item.representation_text }}</p></div>
+                  </div>
+                </details>
+              </th>
+              <td>
+                <select class="select inclusion-decision" name="disposition" form="{{ form_id }}"
+                        aria-label="Decision for Rule {{ indices[item.id] }} in {{ item.document.title }}">
+                  {% for value in dispositions %}
+                    <option value="{{ value }}"{% if item.disposition == value %} selected{% endif %}>{{ value|title }}</option>
+                  {% endfor %}
+                </select>
+              </td>
+              <td>
+                <textarea class="textarea inclusion-reason" name="reason" form="{{ form_id }}" rows="1" maxlength="2000"
+                          aria-label="Reason for Rule {{ indices[item.id] }} in {{ item.document.title }}">{{ item.disposition_reason }}</textarea>
+              </td>
+              <td>
+                <form id="{{ form_id }}" method="post" action="{{ url_for('admin.item_disposition', item_id=item.id, **filters) }}">
+                  {{ csrf_field() }}
+                  <button class="btn" data-variant="primary" type="submit"
+                          aria-label="Save decision for Rule {{ indices[item.id] }} in {{ item.document.title }}">Save decision</button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      {% else %}
+        <tbody><tr><td colspan="4">No items match these filters.</td></tr></tbody>
+      {% endfor %}
+    </table>
+  </div>
+</section>
+{% endblock %}

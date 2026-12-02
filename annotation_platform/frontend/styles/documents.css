@@ -1,0 +1,46 @@
+.documents-page {
+  max-width: 1152px;
+}
+
+.document-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.document-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(150px, 200px) auto;
+  align-items: center;
+  gap: var(--space-4);
+  padding-block: var(--space-4);
+  border-bottom: 1px solid var(--border);
+}
+
+.document-row > div {
+  min-width: 0;
+}
+.document-title h2 {
+  font-size: 1rem;
+}
+.document-title p {
+  margin-top: var(--space-1);
+}
+.document-progress p {
+  margin-bottom: var(--space-2);
+}
+
+@media (max-width: 767px) {
+  .document-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .document-title {
+    grid-column: 1 / -1;
+  }
+  .document-progress {
+    grid-column: 1 / -1;
+  }
+  .document-row > .btn {
+    grid-column: 1 / -1;
+  }
+}

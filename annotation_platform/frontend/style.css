@@ -1,0 +1,15 @@
+/* The only CSS entry: library primitives, theme, then application layouts. */
+@import "tailwindcss" source(none);
+@import "basecoat-css/vega";
+@import "@recogito/text-annotator/text-annotator.css";
+@import "./styles/theme.css";
+@import "./styles/base.css";
+@import "./styles/components.css";
+@import "./styles/login.css";
+@import "./styles/documents.css";
+@import "./styles/review.css";
+@import "./styles/admin.css";
+@import "./styles/preparation.css";
+
+@source "../lift_annotations/templates";
+@source "./*.js";

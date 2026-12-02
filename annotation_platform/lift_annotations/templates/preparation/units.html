@@ -1,0 +1,49 @@
+{% extends "admin/base.html" %}
+{% from "preparation/macros.html" import filters_form, pagination, source_heading %}
+{% block admin_title %}Units{% endblock %}
+{% block admin_description %}{% endblock %}
+{% block admin_content %}
+<section class="card section-panel">
+  <div class="spread-row preparation-toolbar">
+    <p class="subtle">Preparation workspace · {{ admin_editor.index_convention|replace('_', ' ') }}</p>
+    <a class="btn" data-variant="outline" href="{{ url_for('preparation.export') }}">Export preparation JSON ↓</a>
+  </div>
+  {{ filters_form(filters, datasets, sources, 'preparation.units', units=true) }}
+  <div class="table-container" tabindex="0" aria-label="Units table" role="region">
+    <table class="table admin-table preparation-table">
+      <thead><tr><th scope="col">Unit</th><th scope="col">Source excerpt</th><th scope="col">Representation status</th><th scope="col"></th></tr></thead>
+      {% for rule in rules %}
+        <tbody>
+          <tr class="preparation-source">
+            <th colspan="4" scope="rowgroup">
+              <a href="{{ url_for('preparation.rule_editor', rule_id=rule.id) }}">Rule {{ indices[rule.id] }} · {{ source_reference(rule.section_key) }}</a>
+              {% if rule.heading and rule.heading != rule.section_key %}<small>{{ rule.heading }}</small>{% endif %}
+              <small>{{ rule.source.title }} · {{ rule.dataset.key }} · {{ rule.disposition }}</small>
+            </th>
+          </tr>
+          {% for unit in rule.units if unit.active %}
+            <tr>
+              <th scope="row">Unit {{ unit.slot }}<small>[{{ unit.start }}, {{ unit.end }})</small></th>
+              <td class="preparation-excerpt">{{ rule.text[unit.start:unit.end][:admin_editor.preview_characters] }}{% if unit.end-unit.start > admin_editor.preview_characters %}…{% endif %}</td>
+              <td>
+                {% for key, name in languages.items() %}
+                  {% set draft = code_data(unit, key) %}
+                  <div class="preparation-language-status">
+                    <span>{{ name }}</span>
+                    <span class="badge" data-variant="outline">Code · {{ draft.alignment_status|replace('_', ' ') }}</span>
+                    <span class="badge" data-variant="outline">Verbalization · {{ draft.verbalization.status }}</span>
+                  </div>
+                {% endfor %}
+              </td>
+              <td><a class="btn" data-variant="outline" href="{{ url_for('preparation.unit_code', unit_id=unit.id, page=page, **filters) }}">Open code →</a></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      {% else %}
+        <tbody><tr><td colspan="4">No active units match these filters.</td></tr></tbody>
+      {% endfor %}
+    </table>
+  </div>
+  {{ pagination('preparation.units', filters, page, pages, count) }}
+</section>
+{% endblock %}

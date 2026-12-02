@@ -1,0 +1,61 @@
+{% extends "admin/base.html" %}
+{% from "preparation/macros.html" import filters_form, pagination, source_heading %}
+{% block admin_title %}Rules{% endblock %}
+{% block admin_description %}{% endblock %}
+{% block admin_content %}
+<section class="card section-panel">
+  <details {% if not datasets %}open{% endif %}>
+    <summary>Import a rule package</summary>
+    <p class="subtle">Upload an exported source package. Exact reimports preserve edits; changed evidence needs a new package version. Preparation drafts stay out of annotator queues.</p>
+    <form class="inline-actions" method="post" action="{{ url_for('preparation.import_rules') }}" enctype="multipart/form-data">
+      {{ csrf_field() }}
+      <label for="package">Source package JSON</label>
+      <input class="input" id="package" name="package" type="file" accept=".json,application/json" required>
+      <button class="btn" data-variant="primary" type="submit">Import package</button>
+    </form>
+  </details>
+</section>
+<section class="card section-panel">
+  {{ filters_form(filters, datasets, sources, 'preparation.rules') }}
+  <div class="table-container" tabindex="0" aria-label="Rules table" role="region">
+    <table class="table admin-table preparation-table">
+      <thead><tr><th scope="col">Provision</th><th scope="col">Decision</th><th scope="col">Active units</th><th scope="col">Reference code</th><th scope="col"></th></tr></thead>
+      {% for group in rule_groups %}
+        <tbody>
+          <tr class="preparation-source"><th colspan="5" scope="rowgroup">{{ source_heading(group[0]) }}</th></tr>
+          {% for rule in group %}
+            <tr>
+              <td>
+                <strong>Rule {{ indices[rule.id] }}</strong>
+                <small>{{ source_reference(rule.section_key) }}</small>
+                {% if rule.heading and rule.heading != rule.section_key %}<small>{{ rule.heading }}</small>{% endif %}
+              </td>
+              <td>{{ status_badge(rule.disposition) }}</td>
+              <td>
+                <div class="inline-actions">
+                  {% for unit in rule.units if unit.active %}
+                    <a href="{{ url_for('preparation.unit_code', unit_id=unit.id) }}">Unit {{ unit.slot }}</a>
+                  {% else %}
+                    <span class="subtle">None saved</span>
+                  {% endfor %}
+                </div>
+              </td>
+              <td>
+                {% set available = rule.references|map(attribute='reference.language')|list %}
+                {% for key, name in languages.items() %}
+                  {% if key in available %}<span class="badge" data-variant="outline">{{ name }}</span>{% endif %}
+                {% endfor %}
+                {% if not available %}<span class="subtle">None linked</span>{% endif %}
+              </td>
+              <td><a class="btn" data-variant="outline" href="{{ url_for('preparation.rule_editor', rule_id=rule.id) }}">Edit units →</a></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      {% else %}
+        <tbody><tr><td colspan="5">No rules match. Import a package or adjust the filters.</td></tr></tbody>
+      {% endfor %}
+    </table>
+  </div>
+  {{ pagination('preparation.rules', filters, page, pages, count) }}
+</section>
+{% endblock %}

@@ -1,0 +1,107 @@
+{% macro filters_form(filters, datasets, sources, endpoint, units=false) -%}
+<form class="admin-filters" action="{{ url_for(endpoint) }}" method="get">
+  <label>Package
+    <select class="select" name="dataset">
+      <option value="">All packages</option>
+      {% for dataset in datasets %}
+        <option value="{{ dataset.id }}" {% if filters.dataset == dataset.id %}selected{% endif %}>{{ dataset.key }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Source document
+    <select class="select" name="source">
+      <option value="">All sources</option>
+      {% for key, title in sources.items() %}
+        <option value="{{ key }}" {% if filters.source == key %}selected{% endif %}>{{ title }}</option>
+      {% endfor %}
+    </select>
+  </label>
+  <label>Inclusion
+    <select class="select" name="disposition">
+      <option value="{{ 'included' if units else '' }}">{{ 'Included' if units else 'All decisions' }}</option>
+      {% if units %}<option value="all" {% if filters.disposition == 'all' %}selected{% endif %}>All decisions</option>{% endif %}
+      {% for value in inclusion_decisions %}
+        {% if not units or value != 'included' %}
+          <option value="{{ value }}" {% if filters.disposition == value %}selected{% endif %}>{{ value|title }}</option>
+        {% endif %}
+      {% endfor %}
+    </select>
+  </label>
+  <label>Find a rule
+    <input class="input" type="search" name="q" value="{{ filters.q }}" maxlength="200" placeholder="Identifier, heading or text">
+  </label>
+  <button class="btn" data-variant="primary" type="submit">Filter</button>
+</form>
+{%- endmacro %}
+
+{% macro pagination(endpoint, filters, page, pages, count) -%}
+<nav class="spread-row preparation-pagination" aria-label="Rule pages">
+  <span class="subtle">{{ count }} rules · page {{ page }} of {{ pages }}</span>
+  <div class="inline-actions">
+    {% if page > 1 %}<a class="btn" data-variant="outline" href="{{ url_for(endpoint, page=page-1, **filters) }}">← Previous</a>{% endif %}
+    {% if page < pages %}<a class="btn" data-variant="outline" href="{{ url_for(endpoint, page=page+1, **filters) }}">Next →</a>{% endif %}
+  </div>
+</nav>
+{%- endmacro %}
+
+{% macro source_heading(rule) -%}
+<strong>{{ rule.source.title }}</strong>
+<small>{{ rule.dataset.key }} · edition {{ rule.source.edition }} · parser {{ rule.source.parser_version }}</small>
+{%- endmacro %}
+
+{% macro original_code_references(references, languages) -%}
+<details>
+  <summary>Original code references (read-only)</summary>
+  <p class="subtle">Imported modules retain their original draft/review status. Shared support modules are labeled separately. Source spans refer to the original provision.</p>
+  {% for key, name in languages.items() %}
+    <h3>{{ name }}</h3>
+    {% for link in references if link.reference.language == key %}
+      {% set ref = link.reference %}
+      <details>
+        <summary>{{ ref.module }} · {{ link.role }} · {{ ref.provenance.snapshot_status }} / {{ ref.provenance.review_status }}</summary>
+        <p class="subtle">{{ ref.provenance.snapshot_name }} v{{ ref.provenance.snapshot_version }} · code SHA-256 {{ ref.program_hash }}</p>
+        {% if link.source_spans %}<p class="subtle">Source ranges: {% for span in link.source_spans %}[{{ span.start }}, {{ span.end }}) {% endfor %}</p>{% endif %}
+        <pre id="reference-{{ ref.id }}" class="preparation-reference">{{ ref.program_text }}</pre>
+      </details>
+    {% else %}
+      <p class="subtle">No {{ name }} reference code is linked to this rule.</p>
+    {% endfor %}
+  {% endfor %}
+</details>
+{%- endmacro %}
+
+{% macro source_provenance(rule) -%}
+<details>
+  <summary>Source provenance</summary>
+  {% if rule.combination %}
+    <p class="subtle">Combined from the original passages below, in source order. Ranges refer to this combined text.</p>
+    <ul>
+      {% for component in rule.combination.components %}
+        <li>
+          <a href="{{ url_for('preparation.rule_editor', rule_id=component.rule_id) }}">Original Rule {{ component.original_number }} · Source §{{ component.section_key }}</a>
+          · [{{ component.start }}, {{ component.end }})
+        </li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+  <dl class="preparation-provenance">
+    {% if rule.combination %}
+      <dt>Provisions</dt><dd>{{ rule.source.provision_research_ids|join(', ') }}</dd>
+      <dt>Curation</dt><dd>{{ rule.combination.manifest_key }} · block {{ rule.combination.group }}</dd>
+      <dt>Manifest SHA-256</dt><dd>{{ rule.combination.manifest_hash }}</dd>
+    {% else %}
+      <dt>Provision</dt><dd>{{ rule.source.provision_research_id }}</dd>
+    {% endif %}
+    <dt>Parser</dt><dd>{{ rule.source.parser_version }}</dd>
+    <dt>Source URL</dt><dd>{{ rule.source.source_url }}</dd>
+    <dt>Text SHA-256</dt><dd>{{ rule.text_hash }}</dd>
+    <dt>Original artifact SHA-256</dt><dd>{{ rule.source.artifact_hash }}</dd>
+  </dl>
+</details>
+{%- endmacro %}
+
+{% macro superseded_notice(rule) -%}
+<p class="notice">This original passage is read-only. Its saved decisions and units are preserved.
+  <a href="{{ url_for('preparation.rule_editor', rule_id=rule.superseded_by_id) }}">Open the combined rule</a>.
+</p>
+{%- endmacro %}

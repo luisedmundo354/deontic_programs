@@ -1,0 +1,24 @@
+{# Shared presentation primitives. Keep form behavior in the calling template. #}
+{% macro csrf_field() -%}
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+{%- endmacro %}
+
+{% macro page_heading(page_title, page_description='') -%}
+<header class="page-heading">
+  <div>
+    <h1>{{ page_title }}</h1>
+    {% if page_description %}<p class="subtle">{{ page_description }}</p>{% endif %}
+  </div>
+  {% if caller is defined %}<div class="page-heading-actions">{{ caller() }}</div>{% endif %}
+</header>
+{%- endmacro %}
+
+{% macro progress_bar(completion_percent, bar_id=None) -%}
+<div class="progress" aria-hidden="true">
+  <span{% if bar_id %} id="{{ bar_id }}"{% endif %} style="width:{{ completion_percent }}%"></span>
+</div>
+{%- endmacro %}
+
+{% macro status_badge(status) -%}
+<span class="badge" data-variant="outline">{{ status|replace('_', ' ')|title }}</span>
+{%- endmacro %}

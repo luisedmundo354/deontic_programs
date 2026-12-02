@@ -1,0 +1,11 @@
+.env
+instance/
+node_modules/
+lift_annotations/static/dist/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+test-results/
+.deployment/
+.env.*
+.venv/

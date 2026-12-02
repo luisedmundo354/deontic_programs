@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% from "ui.html" import csrf_field, status_badge, page_heading with context %}
+{% block title %}Administration · DeonticBench{% endblock %}
+
+{% macro audit_history(events, people) -%}
+{% if events %}
+  <ol class="admin-history">
+    {% for event in events %}
+      <li>
+        <div class="spread-row">
+          <strong>{{ event.action|replace('_', ' ')|title }}</strong>
+          <span class="subtle">
+            {{ people[event.actor_id].username if event.actor_id in people else 'Management command' }}
+            · {{ event.created_at.strftime('%Y-%m-%d %H:%M UTC') }}
+          </span>
+        </div>
+        <details>
+          <summary>Recorded values</summary>
+          <pre>{{ event.payload|tojson(indent=2) }}</pre>
+        </details>
+      </li>
+    {% endfor %}
+  </ol>
+{% else %}
+  <p class="subtle">No recorded actions yet.</p>
+{% endif %}
+{%- endmacro %}
+
+{% block content %}
+<script type="module" src="{{ url_for('static', filename='dist/admin.js', v=asset_version) }}"></script>
+<div class="page-container admin-shell" data-density="{{ admin_editor.density }}">
+  {% set page_title %}{% block admin_title %}Administration{% endblock %}{% endset %}
+  {% set page_description %}{% block admin_description %}{% endblock %}{% endset %}
+  {% call page_heading(page_title, page_description|trim) %}
+    <a class="btn" data-variant="outline" href="{{ url_for('work.documents') }}">Annotator workspace</a>
+  {% endcall %}
+
+  <nav class="admin-tabs" aria-label="Administration">
+    {% for endpoint, label in [
+      ('admin.overview', 'Progress'), ('admin.users', 'People'),
+      ('preparation.rules', 'Rules'), ('preparation.units', 'Units'), ('admin.cases', 'Cases'),
+      ('admin.assignments', 'Assignments'), ('admin.items', 'Inclusion'),
+      ('admin.exports', 'Exports')
+    ] %}
+      <a
+        href="{{ url_for(endpoint) }}"
+        {% if request.endpoint == endpoint or
+          (endpoint == 'preparation.rules' and request.endpoint in ('preparation.rule_editor', 'preparation.verified_rule_module')) or
+          (endpoint == 'preparation.units' and request.endpoint == 'preparation.unit_code') or
+          (endpoint == 'admin.cases' and request.endpoint in ('admin.case_detail', 'admin.case_code', 'admin.save_case', 'admin.case_readiness'))
+        %}aria-current="page"{% endif %}
+      >{{ label }}</a>
+    {% endfor %}
+  </nav>
+
+  {% block admin_content %}{% endblock %}
+</div>
+{% endblock %}

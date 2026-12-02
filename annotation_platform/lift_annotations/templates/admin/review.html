@@ -1,0 +1,112 @@
+{% extends "admin/base.html" %}
+{% from "macros.html" import annotation_panel, highlight_type, highlights_table %}
+{% block admin_title %}Rule {{ item_number }} · {{ item.title }}{% endblock %}
+{% block admin_description %}{{ annotator.username }} · {{ item.document.title }} · read-only inspection{% endblock %}
+
+{% block admin_content %}
+<section class="card section-panel">
+  <div class="spread-row">
+    <div class="inline-actions">
+      {{ status_badge(assignment.status) }}
+      {{ status_badge(item.disposition) }}
+      <span class="subtle">Saved revision {{ review.revision }}</span>
+    </div>
+    <a class="btn" data-variant="ghost" href="{{ url_for('admin.assignments', document=item.document_id) }}">← Assignments</a>
+  </div>
+  {% if item.disposition_reason %}<p>Inclusion reason: {{ item.disposition_reason }}</p>{% endif %}
+  <div class="inline-actions admin-review-actions">
+    {% if assignment.status == 'submitted' and item.disposition == 'included' %}
+      <form method="post" action="{{ url_for('admin.reopen', assignment_id=assignment.id) }}">
+        {{ csrf_field() }}
+        <button class="btn" data-variant="primary" type="submit">Reopen submitted review</button>
+      </form>
+    {% endif %}
+    <form class="inline-actions" method="post" action="{{ url_for('admin.assignment_status', assignment_id=assignment.id) }}">
+      {{ csrf_field() }}
+      {% if assignment.status != 'withdrawn' %}
+        <button class="btn" data-variant="outline" type="submit" name="action" value="withdraw">Withdraw assignment</button>
+      {% endif %}
+      {% if assignment.status in ['assigned', 'in_progress'] %}
+        <button class="btn" data-variant="outline" type="submit" name="action" value="defer">Defer assignment</button>
+      {% endif %}
+      {% if assignment.status in ['deferred', 'withdrawn'] %}
+        <button class="btn" data-variant="outline" type="submit" name="action" value="resume">Restore assignment</button>
+      {% endif %}
+    </form>
+  </div>
+  <p class="subtle">Reopening lets the annotator edit again and records the previous submission. Withdrawing hides the assignment and retains its judgment.</p>
+</section>
+
+<div class="review-grid">
+  {{ annotation_panel('source', 'Original rule', item.source_text, [], editable=False) }}
+  {{ annotation_panel('representation', 'Representation', item.representation_text, [], editable=False) }}
+  <aside class="card issues-panel" aria-label="Saved highlights">
+    <div class="issues-heading"><h2>Saved highlights</h2><span class="badge" data-variant="outline">{{ review.issues|length }}</span></div>
+    {% call highlights_table() %}
+      {% for issue in review.issues %}
+        {% set detail_id = 'inspection-detail-' ~ issue.id %}
+        <tr data-issue-id="{{ issue.id }}">
+          {{ highlight_type(issue.label, issue.side) }}
+          <td>
+            <button type="button" class="btn highlight-excerpt" data-variant="link"
+                    data-inspection-jump="{{ issue.id }}">{{ issue.quote|truncate(72, true, '…', 0) }}</button>
+            {% if issue.label == 'contradictory' and not issue.link_group %}
+              <small class="highlight-status">Needs counterpart</small>
+            {% endif %}
+          </td>
+          <td class="highlight-actions"><button type="button" class="btn highlight-details-toggle" data-variant="ghost" data-size="sm"
+                      data-inspection-details aria-expanded="false" aria-controls="{{ detail_id }}">Details</button></td>
+        </tr>
+        <tr class="highlight-details" id="{{ detail_id }}" hidden>
+          <td colspan="3">
+            <div class="highlight-detail-content">
+              <blockquote class="highlight-quote">{{ issue.quote }}</blockquote>
+              {% if issue.link_group %}
+                {% for counterpart in review.issues if counterpart.id != issue.id and counterpart.link_group == issue.link_group %}
+                  <div class="field">
+                    <small>Counterpart in {{ 'Original rule' if counterpart.side == 'source' else 'Representation' }}</small>
+                    <button type="button" class="btn highlight-quote" data-variant="link"
+                            data-inspection-jump="{{ counterpart.id }}">{{ counterpart.quote }}</button>
+                  </div>
+                {% endfor %}
+              {% endif %}
+              {% if issue.comment %}<p class="highlight-quote">{{ issue.comment }}</p>{% endif %}
+            </div>
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="3" class="subtle">No saved highlights.</td></tr>
+      {% endfor %}
+    {% endcall %}
+  </aside>
+</div>
+
+{% if item.code %}
+  <details class="code-panel">
+    <summary>See the formal code <span class="badge" data-variant="outline">{{ item.language or 'Code' }}</span></summary>
+    <pre><code>{{ item.code }}</code></pre>
+  </details>
+{% endif %}
+
+<section class="card section-panel">
+  <h2>Overall assessment</h2>
+  {% if not assignment.review %}
+    <p>This reviewer has not saved a draft yet.</p>
+  {% elif review.cannot_assess %}
+    <p><strong>Cannot assess</strong></p>
+  {% elif review.rating %}
+    <p><strong>{{ review.rating }} / 5</strong></p>
+  {% else %}
+    <p>No rating saved yet.</p>
+  {% endif %}
+  {% if review.comment %}<p class="admin-preserve-text">{{ review.comment }}</p>{% endif %}
+  {% if review.submitted_at %}<p class="subtle">Submitted {{ review.submitted_at }}</p>{% endif %}
+</section>
+
+<section class="card section-panel">
+  <h2>Review history</h2>
+  {{ audit_history(events, people) }}
+</section>
+
+<script id="admin-review-data" type="application/json">{{ boot|tojson }}</script>
+{% endblock %}

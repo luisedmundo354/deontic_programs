@@ -1,0 +1,56 @@
+[
+  {
+    "key": "flight-safety",
+    "title": "Flight safety",
+    "items": [
+      {
+        "title": "The pre-flight check",
+        "source_text": "Before each flight, the pilot must inspect the aircraft and confirm that it is safe to fly. If a defect affects safe operation, the aircraft must not fly until the defect is repaired.",
+        "representation_text": "Before every flight, the pilot must inspect the aircraft and confirm that it is safe to fly. An aircraft with a safety-related defect must remain on the ground until the defect is repaired.",
+        "code": "required(preflight_check, Flight) :- flight(Flight).\nprohibited(takeoff, Aircraft) :- safety_defect(Aircraft), not repaired(Aircraft).",
+        "language": "s(CASP)"
+      },
+      {
+        "title": "Keeping the crew connected",
+        "source_text": "During flight, the pilot and observer must maintain two-way voice communication. If communication is lost, the pilot must land as soon as it is practicable to do so.",
+        "representation_text": "During flight, the pilot must maintain two-way voice communication with the observer.",
+        "code": "required(voice_communication, Flight) :- in_flight(Flight).",
+        "language": "s(CASP)"
+      },
+      {
+        "title": "A weather decision",
+        "source_text": "The pilot must not begin a flight when the visibility is below the required minimum.",
+        "representation_text": "The pilot must not begin a flight when visibility is below the required minimum. Every pilot must file a written weather report before takeoff.",
+        "code": "prohibited(takeoff, Flight) :- visibility_below_minimum(Flight).\nrequired(weather_report, Flight) :- flight(Flight).",
+        "language": "s(CASP)"
+      }
+    ]
+  },
+  {
+    "key": "course-operations",
+    "title": "Course operations",
+    "items": [
+      {
+        "title": "Returning from the Red Zone",
+        "source_text": "Entry into the Red Zone ends the scoring attempt. The pilot must safely return the aircraft to the starting position. If mission time remains, the team may begin a new attempt.",
+        "representation_text": "Entry into the Red Zone ends the scoring attempt. The pilot must safely return the aircraft to the starting position. If mission time remains, the team must begin a new attempt.",
+        "code": "GIVEN timeRemains IS A BOOLEAN\nGIVETH A BOOLEAN\nnewAttemptRequired MEANS timeRemains",
+        "language": "L4"
+      },
+      {
+        "title": "Flight history 🛩️",
+        "source_text": "The observer records 🛩️ takeoff and landing times.\nA new flight starts a new record. The observer records takeoff and landing times.",
+        "representation_text": "The observer records 🛩️ takeoff times.\nA new flight starts a new record.",
+        "code": "record(takeoff, Flight).\nnew_record(Flight) :- new_flight(Flight).",
+        "language": "s(CASP)"
+      },
+      {
+        "title": "Preparing for another attempt",
+        "source_text": "After the aircraft has returned safely, the team may prepare for another attempt if mission time remains.\n\nBefore another attempt, the pilot must repeat the pre-flight inspection. The crew must confirm that the course is clear. A previous successful inspection does not replace the inspection for the new flight.\n\nIf an inspection finds a defect that affects safe operation, the aircraft must remain on the ground until the defect is repaired. The pilot must then confirm that the aircraft is safe before flight resumes.",
+        "representation_text": "After a safe return, the team may prepare for another attempt if mission time remains.\n\nBefore that attempt, the pilot repeats the inspection and the crew confirms that the course is clear.\n\nIf a safety-related defect is found, the aircraft remains on the ground until repair and a new confirmation that it is safe.",
+        "code": "GIVEN timeRemains IS A BOOLEAN\nGIVETH A BOOLEAN\nnewAttemptPermitted MEANS timeRemains\n-- Inspection and safe-flight checks apply again to the new flight.",
+        "language": "L4"
+      }
+    ]
+  }
+]

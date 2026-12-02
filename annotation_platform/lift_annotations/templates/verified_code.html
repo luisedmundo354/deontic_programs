@@ -1,0 +1,26 @@
+{% macro code_lines(item) -%}
+<pre class="preparation-reference" tabindex="0" aria-label="{{ item.language }} code"><code>{% for anchor, line in item.lines %}<span class="verified-code-line" id="{{ anchor }}">{{ line }}</span>{% endfor %}</code></pre>
+{%- endmacro %}
+
+{% macro verbalization_examples(item, code_page='') -%}
+{% for example in item.examples %}
+  <h3>{{ example.label }}</h3>
+  <ul class="verified-sentences">
+    {% for sentence in example.sentences %}
+      <li>
+        {{ sentence.text }}
+        {% for link in sentence.links %}
+          <a href="{{ code_page }}#{{ link.anchor }}" title="Code points [{{ link.start }}, {{ link.end }})">Code line {{ link.line }}</a>
+        {% endfor %}
+      </li>
+    {% endfor %}
+  </ul>
+  {% for diagnostic in example.diagnostics %}<p class="notice">{{ diagnostic }}</p>{% endfor %}
+{% endfor %}
+{%- endmacro %}
+
+{% macro content_changed_notice(verified) -%}
+{% if verified.content_changed %}
+  <p class="notice">The case differs from its verified inputs. The code and rule coverage refer to the verified case.</p>
+{% endif %}
+{%- endmacro %}

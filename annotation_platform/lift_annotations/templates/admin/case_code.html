@@ -1,0 +1,34 @@
+{% extends "admin/base.html" %}
+{% from "verified_code.html" import code_lines, content_changed_notice, verbalization_examples %}
+{% block admin_title %}Verified governing code{% endblock %}
+{% block admin_description %}{{ case_record.id }}{% endblock %}
+
+{% block admin_content %}
+<div class="preparation-toolbar">
+  <a class="btn" data-variant="outline" href="{{ url_for('admin.case_detail', case_id=case_record.id) }}">Back to case</a>
+</div>
+{{ content_changed_notice(verified) }}
+{% for representation in verified.representations %}
+  <section class="card section-panel">
+    <h2>{{ representation.language }} verified program</h2>
+    <div class="inline-actions">
+      {% for module in verified.modules if module.id in representation.module_ids %}
+        <a href="#module-{{ module.id }}">{{ module.name }}</a>
+      {% endfor %}
+    </div>
+    <details>
+      <summary>Assembled program</summary>
+      <pre class="preparation-reference" tabindex="0" aria-label="{{ representation.language }} assembled program"><code>{{ representation.program }}</code></pre>
+    </details>
+    <h3>Query</h3>
+    <pre class="preparation-reference" aria-label="{{ representation.language }} query"><code>{{ representation.query }}</code></pre>
+  </section>
+{% endfor %}
+{% for module in verified.modules %}
+  <section class="card section-panel" id="module-{{ module.id }}">
+    <h2>{{ module.name }} · {{ module.language }}</h2>
+    {{ verbalization_examples(module) }}
+    {{ code_lines(module) }}
+  </section>
+{% endfor %}
+{% endblock %}

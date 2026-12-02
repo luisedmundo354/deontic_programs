@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% from "macros.html" import annotation_panel, highlight_type, highlights_table %}
+{% from "ui.html" import page_heading, progress_bar %}
+{% block title %}{{ item.title }} · DeonticBench{% endblock %}
+
+{% block content %}
+<div class="page-container workspace" id="review-workspace">
+  <nav class="breadcrumbs" aria-label="Breadcrumb">
+    <a href="{{ url_for('work.documents') }}" data-leave>My documents</a>
+    <span>/</span>
+    <span>{{ item.document.title }}</span>
+  </nav>
+
+  {% call page_heading(item.title) %}
+    <div class="workspace-progress">
+      <span>Review <strong>{{ position }}</strong> of {{ total }}</span>
+      {{ progress_bar((done / total * 100)|round, 'workspace-progress-bar') }}
+      <small id="workspace-progress-label">{{ done }} submitted</small>
+    </div>
+  {% endcall %}
+
+  <div class="instruction-strip">
+    <p>Choose a label and select the passage.</p>
+    <div class="inline-actions">
+      <button type="button" class="btn" data-variant="ghost" data-size="sm" id="toggle-guide"
+              aria-expanded="false" aria-controls="quick-guide">Quick guide</button>
+      <button type="button" class="btn" data-variant="outline" data-size="sm" id="toggle-highlights"
+              aria-expanded="false" aria-controls="highlights-panel">Highlights (<span id="issue-count">{{ boot.review.issues|length }}</span>)</button>
+    </div>
+  </div>
+
+  <div class="guide" id="quick-guide" hidden>
+    <p><strong>Missing:</strong> Original rule text that the Representation omits.</p>
+    <p><strong>Incorrect:</strong> Original rule text that the Representation gets wrong.</p>
+    <p><strong>Unsupported:</strong> a Representation claim that the Original rule gives no basis for.</p>
+    <p><strong>Contradictory:</strong> incompatible claims. Highlight both passages, then link them in Highlights before submitting.</p>
+    <p>Leave supported passages unmarked. Rate overall quality even if there are no highlights.</p>
+    <p>Use Tab to reach controls and Ctrl/Cmd+S to save your draft.</p>
+  </div>
+
+  <div id="review-error" class="alert" data-variant="destructive" role="alert" hidden></div>
+
+  <div id="submitted-banner" class="alert submitted-banner"
+       {% if not boot.review.submitted %}hidden{% endif %}>
+    <strong>Review submitted</strong>
+    <p>Your judgment is saved. This review is read-only unless an administrator reopens it.</p>
+  </div>
+
+  <div class="review-grid">
+    {{ annotation_panel('source', 'Original rule', item.source_text, issue_labels['source']) }}
+    {{ annotation_panel('representation', 'Representation', item.representation_text, issue_labels['representation']) }}
+
+    <aside class="card issues-panel" id="highlights-panel" aria-label="Highlights" hidden>
+      {{ highlights_table('issues-list') }}
+      <p class="privacy-note">Only you and project administrators can see your judgments.</p>
+    </aside>
+  </div>
+
+  {% if item.code %}
+    <details class="code-panel">
+      <summary>See the formal code <span class="badge" data-variant="outline">{{ item.language or 'Code' }}</span></summary>
+      <pre><code>{{ item.code }}</code></pre>
+    </details>
+  {% endif %}
+
+  <section class="card section-panel assessment-panel">
+    <div class="assessment-title">
+      <h2>Overall quality</h2>
+      <p class="subtle">Consider both accuracy and completeness.</p>
+    </div>
+    <div class="assessment-controls">
+      <fieldset id="rating-fieldset">
+        <legend class="sr-only">Overall representation quality</legend>
+        <div class="rating-options">
+          {% for value, label in [
+            (1, 'Unusable'), (2, 'Major issues'), (3, 'Mixed'),
+            (4, 'Minor issues'), (5, 'Faithful & complete')
+          ] %}
+            <label>
+              <input class="input" type="radio" name="rating" value="{{ value }}">
+              <span><strong>{{ value }}</strong> {{ label }}</span>
+            </label>
+          {% endfor %}
+        </div>
+      </fieldset>
+      <label class="unable-option">
+        <input class="input" id="cannot-assess" type="checkbox">
+        I cannot assess this representation
+      </label>
+    </div>
+    <div class="overall-note">
+      <label for="overall-comment">Comment <span id="comment-requirement">Optional</span></label>
+      <textarea class="textarea" id="overall-comment" rows="2" maxlength="5000"></textarea>
+    </div>
+  </section>
+
+  <div class="review-navigation">
+    <div class="save-status" role="status" aria-live="polite">
+      <span id="save-dot"></span>
+      <span id="save-message">All changes saved</span>
+      <button class="btn" data-variant="link" id="retry-save" hidden>Retry save</button>
+      <button class="btn" data-variant="link" id="download-draft" hidden>Download draft</button>
+    </div>
+    <div class="navigation-actions">
+      {% if boot.previous_url %}<a class="btn" data-variant="outline" href="{{ boot.previous_url }}" data-leave>← Previous</a>{% endif %}
+      {% if boot.unfinished_url %}<a class="btn" data-variant="outline" href="{{ boot.unfinished_url }}" data-leave>Next unfinished</a>{% endif %}
+      <button class="btn" data-variant="outline" id="save-next">Save and next →</button>
+      <button class="btn" id="submit-review">{{ 'Submitted' if boot.review.submitted else 'Submit review' }}</button>
+    </div>
+  </div>
+</div>
+
+<template id="highlight-row-template">
+  <tr>
+    {{ highlight_type() }}
+    <td>
+      <button type="button" class="btn highlight-excerpt" data-variant="link" data-issue-quote></button>
+      <small class="highlight-status" data-pair-status hidden>Needs counterpart</small>
+    </td>
+    <td class="highlight-actions"><button type="button" class="btn highlight-details-toggle" data-variant="ghost" data-size="sm"
+                data-highlight-details aria-expanded="false">Details</button></td>
+  </tr>
+</template>
+
+<template id="highlight-details-template">
+  <tr class="highlight-details">
+    <td colspan="3">
+      <div class="highlight-detail-content">
+        <blockquote class="highlight-quote" data-full-quote></blockquote>
+        <div class="field" data-counterpart hidden></div>
+        <div class="inline-actions" data-note-actions>
+          <button type="button" class="btn" data-variant="outline" data-size="sm"
+                  data-show-note aria-expanded="false">Add note</button>
+          <button type="button" class="btn" data-variant="ghost" data-size="sm"
+                  data-remove-highlight data-highlight-edit>Remove highlight</button>
+        </div>
+        <div class="field" data-note-field hidden></div>
+      </div>
+    </td>
+  </tr>
+</template>
+
+<template id="empty-issues-template">
+  <tr><td colspan="3" class="subtle">No highlights yet.</td></tr>
+</template>
+
+<script id="review-data" type="application/json">{{ boot|tojson }}</script>
+{% endblock %}

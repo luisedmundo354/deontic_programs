@@ -1,0 +1,47 @@
+name: deonticbench_annotations
+x-annotation-environment: &annotation-environment
+  ANNOTATION_ENV: development
+  ANNOTATION_SECRET_KEY: ${ANNOTATION_SECRET_KEY:?Run configure-local first}
+  ANNOTATION_DATABASE_URL: postgresql+psycopg://${ANNOTATION_POSTGRES_USER}:${ANNOTATION_POSTGRES_PASSWORD}@postgres:5432/${ANNOTATION_POSTGRES_DB}
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${ANNOTATION_POSTGRES_DB:?Run configure-local first}
+      POSTGRES_USER: ${ANNOTATION_POSTGRES_USER:?Run configure-local first}
+      POSTGRES_PASSWORD: ${ANNOTATION_POSTGRES_PASSWORD:?Run configure-local first}
+      TZ: UTC
+    ports: ["127.0.0.1:5434:5432"]
+    volumes: ["annotation_postgres:/var/lib/postgresql/data"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+  app:
+    profiles: ["container"]
+    image: deonticbench-annotations-web:local
+    platform: linux/amd64
+    environment:
+      <<: *annotation-environment
+      PORT: "5000"
+    ports: ["127.0.0.1:${ANNOTATION_WEB_PORT:-5000}:5000"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:5000/health')"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+  migrate:
+    profiles: ["container"]
+    image: deonticbench-annotations-release:local
+    platform: linux/amd64
+    environment: *annotation-environment
+    depends_on:
+      postgres:
+        condition: service_healthy
+volumes:
+  annotation_postgres:
+    name: deonticbench_annotations_pgdata

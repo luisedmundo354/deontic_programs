@@ -1,0 +1,20 @@
+import { defineConfig } from 'vite';
+import tailwindcss from '@tailwindcss/vite';
+
+export default defineConfig({
+  plugins: [tailwindcss()],
+  build: {
+    outDir: 'lift_annotations/static/dist',
+    emptyOutDir: true,
+    cssCodeSplit: false,
+    rollupOptions: {
+      input: {annotation: 'frontend/main.js', admin: 'frontend/admin.js'},
+      output: {
+        entryFileNames: '[name].js',
+        assetFileNames: assetMetadata => assetMetadata.names?.some(
+          assetName => assetName.endsWith('.css')
+        ) ? 'annotation.css' : '[name][extname]'
+      }
+    }
+  }
+});

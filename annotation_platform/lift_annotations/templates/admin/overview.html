@@ -1,0 +1,67 @@
+{% extends "admin/base.html" %}
+{% from "ui.html" import progress_bar %}
+{% block admin_title %}Progress{% endblock %}
+
+{% block admin_content %}
+<dl class="summary-metrics" aria-label="Project summary">
+  <div>
+    <dt>Included items</dt>
+    <dd>{{ dispositions['included'] }}</dd>
+    <dd><small>{{ dispositions['excluded'] }} excluded</small></dd>
+  </div>
+  <div>
+    <dt>Included assignments submitted</dt>
+    <dd>{{ counts['submitted'] }} / {{ total }}</dd>
+    <dd>{{ progress_bar((counts['submitted'] / total * 100)|round if total else 0) }}</dd>
+  </div>
+  <div>
+    <dt>Active accounts</dt>
+    <dd>{{ users|selectattr('active')|list|length }}</dd>
+    <dd><small>{{ users|rejectattr('active')|list|length }} inactive · judgments retained</small></dd>
+  </div>
+</dl>
+
+<section class="card section-panel">
+  <h2>Progress by document</h2>
+  <p class="subtle">
+    Counts cover included items and non-withdrawn assignments, including work assigned to inactive accounts.
+    Excluded items do not contribute to these progress counts.
+  </p>
+  <div class="table-container" tabindex="0" aria-label="Document progress table" role="region">
+    <table class="table admin-table">
+      <thead>
+        <tr>
+          <th scope="col">Document</th>
+          <th scope="col">Included items</th>
+          {% for status in statuses %}
+            <th scope="col">{{ status|replace('_', ' ')|title }}</th>
+          {% endfor %}
+          <th scope="col">Completion</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in documents %}
+          <tr>
+            <th scope="row">
+              <a href="{{ url_for('admin.assignments', document=row.document.id) }}">{{ row.document.title }}</a>
+            </th>
+            <td>{{ row.included }} / {{ row.total }}</td>
+            {% for status in statuses %}
+              <td>{{ row.counts[status] }}</td>
+            {% endfor %}
+            <td>{{ row.counts['submitted'] }} / {{ row.assignments }}</td>
+          </tr>
+        {% else %}
+          <tr><td colspan="7">No prepared documents yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card section-panel">
+  <h2>Recent project activity</h2>
+  <p class="subtle">The 20 most recent actions. Full history is included in the JSON export.</p>
+  {{ audit_history(events, people) }}
+</section>
+{% endblock %}
