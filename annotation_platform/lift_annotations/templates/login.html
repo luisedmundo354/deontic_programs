@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% from "ui.html" import csrf_field with context %}
-{% block title %}Sign in · DeonticBench{% endblock %}
+{% block title %}Sign in · {{ super() }}{% endblock %}
 
 {% block content %}
 <div class="login-layout">

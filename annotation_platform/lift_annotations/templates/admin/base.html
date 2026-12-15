@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% from "ui.html" import csrf_field, status_badge, page_heading with context %}
-{% block title %}Administration · DeonticBench{% endblock %}
+{% block title %}Administration · {{ super() }}{% endblock %}
 
 {% macro audit_history(events, people) -%}
 {% if events %}

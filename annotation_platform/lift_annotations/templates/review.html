@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% from "macros.html" import annotation_panel, highlight_type, highlights_table %}
 {% from "ui.html" import page_heading, progress_bar %}
-{% block title %}{{ item.title }} · DeonticBench{% endblock %}
+{% block title %}{{ item.title }} · {{ super() }}{% endblock %}
 
 {% block content %}
 <div class="page-container workspace{% if boot.select_before_label %} select-before-label{% endif %}" id="review-workspace">

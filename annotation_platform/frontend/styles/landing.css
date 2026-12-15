@@ -50,8 +50,10 @@
   margin-top: .6rem;
 }
 
-.annotation-method,
-.research-materials {
+.research-section {
+  display: grid;
+  align-items: start;
+  gap: 1.75rem;
   margin-top: clamp(2rem, 5vw, 4rem);
   padding-top: clamp(1.5rem, 3vw, 2.25rem);
   border-top: 1px solid var(--border);
@@ -63,45 +65,39 @@
   letter-spacing: -.025em;
 }
 
-.annotation-method {
-  display: grid;
-  align-items: start;
-  gap: 1.75rem;
+.research-section p + p {
+  margin-top: 1rem;
 }
 
-.annotation-method ol {
+.research-section ol {
   padding-inline-start: 1.45rem;
   margin-block: 1rem;
   list-style: decimal;
 }
 
-.annotation-method li + li {
+.research-section li + li {
   margin-top: .65rem;
 }
 
-.research-materials dl > div {
-  display: grid;
-  gap: .25rem 2rem;
-  padding-block: .85rem;
-  border-bottom: 1px solid var(--border);
+.symbolic-example {
+  border-inline-start: 2px solid var(--border);
+  padding-inline-start: var(--space-4);
 }
 
-.research-materials dt {
+.symbolic-example dt {
+  margin-block: .8rem .15rem;
+  color: var(--muted-foreground);
+  font-size: .875rem;
   font-weight: 600;
 }
 
-.research-materials a {
-  color: #254c72;
-  text-decoration: underline;
+.symbolic-example code {
+  overflow-wrap: anywhere;
 }
 
 @media (min-width: 50rem) {
-  .annotation-method {
+  .research-section {
     grid-template-columns: 1.08fr 1fr;
     gap: clamp(2rem, 5vw, 4.5rem);
-  }
-
-  .research-materials dl > div {
-    grid-template-columns: 15rem 1fr;
   }
 }

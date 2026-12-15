@@ -1,6 +1,6 @@
-# DeonticBench annotation tool
+# EntailLab
 
-Reviewers compare a source document with a representation of it, mark individual claims, and link each claim to the passage that supports or contradicts it. This repository contains the Flask application and the released annotations for 30 decisions of the USCIS Administrative Appeals Office (AAO). [Public website](https://deonticbench-annotations-314d9e7e9dc2.herokuapp.com/) · [Application code and local setup](annotation_platform/)
+EntailLab lets reviewers compare a source document with extracted facts or a verbalized logic program. They mark individual claims and link them to passages that support or contradict them. We used EntailLab in DeonticBench to review 30 decisions of the USCIS Administrative Appeals Office (AAO). This repository contains the Flask application and the released annotations. [Public website](https://deonticbench-annotations-314d9e7e9dc2.herokuapp.com/) · [Application code and local setup](annotation_platform/)
 
 ## How the AAO annotations were made
 

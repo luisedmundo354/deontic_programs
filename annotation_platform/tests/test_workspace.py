@@ -8,13 +8,14 @@ from lift_annotations.models import Assignment, ReviewItem
 def boot(page):
     return json.loads(re.search(r'<script id="review-data" type="application/json">(.*?)</script>',page.text,re.S).group(1))
 
-def test_public_homepage_shows_research_materials(client):
+def test_public_homepage_shows_symbolic_reasoning_application(client):
     response = client.get("/")
     assert response.status_code == 200
     for target in (
+        "<title>EntailLab</title>", "<h1>EntailLab</h1>", "EntailLab in DeonticBench",
         'href="/login"', "tree/main/annotation_platform", "uscis_aao_annotations.zip",
-        "uscis_aao_annotations.json", "facts_stage1_extraction_prompt.txt",
-        "facts_stage2_verification_prompt.txt", "label-leakage.md",
+        'href="#applications"', 'id="applications"', "Application to symbolic reasoning",
+        "<code>claimed_earlier_filing_day(425).</code>", "The petitioner claimed there was an earlier filing",
     ):
         assert target in response.text
     for image in ("aao-review-workspace.png", "aao-linked-contradiction.png"):
@@ -22,14 +23,20 @@ def test_public_homepage_shows_research_materials(client):
         assert path in response.text
         assert client.get(path).mimetype == "image/png"
     assert "review-data" not in response.text
+    assert "Research materials" not in response.text
+    for removed_link in ("uscis_aao_annotations.json", "facts_stage1_extraction_prompt.txt",
+                         "facts_stage2_verification_prompt.txt", "label-leakage.md"):
+        assert removed_link not in response.text
 
 def test_dashboard_and_workspace_are_private(app, client, login, assignment_id):
     assert client.get('/documents').status_code==302
+    assert "<title>Sign in · EntailLab</title>" in client.get("/login").text
     login()
     assert client.get("/").location.endswith("/documents")
-    assert 'Your documents' in client.get('/documents').text
+    assert '<title>Your documents · EntailLab</title>' in client.get('/documents').text
     page=client.get('/review/'+assignment_id)
     assert page.status_code==200
+    assert '<title>Test item · EntailLab</title>' in page.text
     data=boot(page)
     assert data['source']==app.config['FIXTURE_IDS']['source']
     assert data['representation']==app.config['FIXTURE_IDS']['representation']

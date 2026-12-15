@@ -1,8 +1,12 @@
-# DeonticBench annotation platform
+# EntailLab
 
-Standalone Flask/Recogito application. Local Python uses the existing Conda
-environment `calibration_env`. PostgreSQL belongs to this application alone,
-on `127.0.0.1:5434`; the research catalogue on port 5433 is separate.
+We used EntailLab in DeonticBench to compare source texts with extracted facts
+and verbalized rules. The application runs on Flask and uses Recogito for
+passage annotation.
+
+Local development uses the Conda environment `calibration_env`. The application
+has its own PostgreSQL database on `127.0.0.1:5434`. The research catalogue
+runs on port 5433.
 
 The interface uses Basecoat 1.1 (Vega) and Tailwind CSS 4 through Vite, with
 native forms and existing JavaScript controllers. Shared Jinja primitives live

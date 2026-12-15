@@ -1,22 +1,19 @@
 {% extends "base.html" %}
 {% set repository = "https://github.com/luisedmundo354/deontic_programs" %}
-{% set files = repository ~ "/blob/main/" %}
 {% set export_path = "data/uscis_received_fact_review/uscis_aao_annotations" %}
-{% set research_path = "research/uscis-aao/" %}
-{% block title %}Evidence annotation tool · DeonticBench{% endblock %}
 {% block description %}
-  <meta name="description" content="Explore how DeonticBench reviewers checked extracted facts against 30 USCIS appeal decisions. Browse the application, annotations, and research materials.">
+  <meta name="description" content="{{ application_name }} helps researchers check extracted facts against source decisions and compare verbalized Prolog facts and rules with their sources.">
 {% endblock %}
 {% block scripts %}{% endblock %}
 {% block anonymous_navigation %}
-  <a class="btn" data-size="sm" data-variant="ghost" href="#materials">Research materials</a>
+  <a class="btn" data-size="sm" data-variant="ghost" href="#applications">Applications</a>
   <a class="btn" data-size="sm" data-variant="outline" href="{{ url_for('auth.login') }}">Sign in</a>
 {% endblock %}
 
 {% block content %}
 <article class="research-home">
   <header class="research-intro">
-    <h1>Evidence annotation tool</h1>
+    <h1>{{ application_name }}</h1>
     <p>Compare a source decision with the facts supplied to a model. Highlight a claim, link the passage that supports or contradicts it, and record whether the evidence is sufficient to decide the case.</p>
     <div class="inline-actions">
       <a class="btn" href="https://raw.githubusercontent.com/luisedmundo354/deontic_programs/main/{{ export_path }}.zip">Download annotations</a>
@@ -32,10 +29,10 @@
     <figcaption>Case 15 of 30 · In USCIS Administrative Appeals Office (AAO) decision NOV292018_01B5203, both texts give March 7 as the labor certification deadline. Reviewers marked the matching passages in green.</figcaption>
   </figure>
 
-  <section class="annotation-method" aria-labelledby="method-title">
+  <section class="research-section" aria-labelledby="method-title">
     <div>
       <h2 id="method-title">How we annotated the cases</h2>
-      <p>We sampled 30 of 507 AAO decisions across three outcomes (accepted, dismissed, and remanded), including cases where applying the rules called for judgment.</p>
+      <p>We used {{ application_name }} in DeonticBench to review 30 of 507 AAO decisions. We sampled accepted, dismissed, and remanded appeals, including cases where applying the rules called for judgment.</p>
       <ol>
         <li><strong>Find the evidence.</strong> Read the complete decision beside the extracted facts. An optional natural language inference model ranks passages in the other pane.</li>
         <li><strong>Mark the relationship.</strong> Link supported and contradictory claims to specific source passages. Mark omitted, incorrect, or unsupported information where it occurs.</li>
@@ -52,22 +49,24 @@
     </figure>
   </section>
 
-  <section class="research-materials" id="materials" aria-labelledby="materials-title">
-    <h2 id="materials-title">Research materials</h2>
-    <dl>
-      <div>
-        <dt><a href="{{ files }}{{ export_path }}.json">Annotation data (JSON)</a></dt>
-        <dd>The original texts, 566 highlights, 213 links between passages, and a case assessment for each decision.</dd>
-      </div>
-      <div>
-        <dt>Fact extraction prompts</dt>
-        <dd>The two instructions used to prepare the model inputs. <a href="{{ files }}{{ research_path }}prompts/facts_stage1_extraction_prompt.txt">Extract the facts</a> · <a href="{{ files }}{{ research_path }}prompts/facts_stage2_verification_prompt.txt">Verify the draft</a></dd>
-      </div>
-      <div>
-        <dt><a href="{{ files }}{{ research_path }}label-leakage.md">Label leakage experiments</a></dt>
-        <dd>Five analyses of how well the extracted facts alone predict the appeal disposition across the full 507-case dataset.</dd>
-      </div>
-    </dl>
+  <section class="research-section" id="applications" aria-labelledby="applications-title">
+    <div>
+      <h2 id="applications-title">Application to symbolic reasoning</h2>
+      <p>To review Prolog representations of USCIS appeals, we separated the facts each program asserts from the rules it uses. Fixed templates rendered the facts, rule conditions, and conclusions in English. Reviewers can compare a fact with the case narrative or a rule with its source provision and mark omissions, unsupported claims, or contradictions.</p>
+      <p>In the USCIS example, the word <em>claimed</em> matters. The attorney reported an earlier filing. The program requires corroboration before it can conclude that the filing was timely.</p>
+      <p>In the DARPA LIFT pilot, we used the same approach to check flight times and deadlines encoded in s(CASP) and L4 against case narratives and competition rules.</p>
+    </div>
+    <div class="symbolic-example">
+      <h3>Case 15 · A claimed filing date</h3>
+      <dl>
+        <dt>Case narrative (excerpt)</dt>
+        <dd><q>the petitioner's attorney stated that a Form I-140 with an original ETA Form 9089 for the same beneficiary had been filed on March 1, 2017.</q></dd>
+        <dt>Prolog fact</dt>
+        <dd><code>claimed_earlier_filing_day(425).</code></dd>
+        <dt>Deterministic verbalization</dt>
+        <dd>The petitioner claimed there was an earlier filing on 2017-03-01 (day 425 on the program's timeline).</dd>
+      </dl>
+    </div>
   </section>
 </article>
 {% endblock %}
