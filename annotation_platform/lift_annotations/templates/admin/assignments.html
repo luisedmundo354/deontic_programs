@@ -34,7 +34,7 @@
         {% for item in items %}
           <label>
             <input class="input" type="checkbox" name="item_ids" value="{{ item.id }}">
-            <span>Rule {{ indices[item.id] }} · {{ item.title }} <small>{{ item.document.title }}</small></span>
+            <span>{{ item.document.presentation.item_name }} {{ indices[item.id] }} · {{ item.title }} <small>{{ item.document.title }}</small></span>
           </label>
         {% else %}
           <p>No included items available.</p>
@@ -101,7 +101,7 @@
       <tbody>
         {% for row in rows %}
           <tr>
-            <th scope="row">Rule {{ indices[row.item.id] }} · {{ row.item.title }}<small>{{ row.item.document.title }}</small></th>
+            <th scope="row">{{ row.item.document.presentation.item_name }} {{ indices[row.item.id] }} · {{ row.item.title }}<small>{{ row.item.document.title }}</small></th>
             <td>
               {{ people[row.user_id].username }}
               {% if not people[row.user_id].active %}<small>Inactive account</small>{% endif %}

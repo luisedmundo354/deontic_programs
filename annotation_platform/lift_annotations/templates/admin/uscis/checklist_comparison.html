@@ -1,0 +1,62 @@
+{% extends "admin/base.html" %}
+{% block admin_title %}{{ case_number }}{% endblock %}
+{% block admin_description %}Saved source review and Prolog comparison{% endblock %}
+
+{% block admin_content %}
+<a class="btn" data-variant="ghost" href="{{ url_for('uscis_pilot.checklist_review', case_number=case_number) }}">Back to checklist</a>
+{% if not saved %}
+  <p>Save a checklist review to compare your evidence judgments with Prolog.</p>
+{% else %}
+  <section class="card section-panel" aria-labelledby="checklist-dispositions-heading">
+    <h2 id="checklist-dispositions-heading">Appeal disposition</h2>
+    <dl class="summary-metrics">
+      <div><dt>Supported by your judgments</dt><dd>{{ findings.supported_dispositions|map('capitalize')|join(', ') or ('Pending' if disposition_pending else 'Unresolved') }}</dd></div>
+      <div><dt>Step 3 Prolog</dt><dd>{{ reference.prolog_appeal_result|capitalize }}</dd></div>
+      <div><dt>Historical decision</dt><dd>{{ reference.historical_appeal_disposition }}</dd></div>
+    </dl>
+  </section>
+  <section class="card section-panel" aria-labelledby="checklist-comparison-heading">
+    <h2 id="checklist-comparison-heading">Element comparison</h2>
+    <div class="table-container" role="region" aria-label="Reviewer and Prolog findings" tabindex="0">
+      <table class="table admin-table">
+        <thead><tr><th scope="col">Element</th><th scope="col">Your review</th><th scope="col">Prolog</th><th scope="col">Difference</th></tr></thead>
+        <tbody>
+          {% for row in rows %}
+            <tr>
+              <th scope="row">
+                <a href="{{ url_for('uscis_pilot.checklist_review', case_number=case_number) }}#element-{{ row.element_id }}">{{ row.element.question }}</a>
+                <small>{{ group_titles[row.element.rule_group_id] }}</small>
+              </th>
+              <td>
+                {{ status_labels[row.reviewer_status] }}
+                {% if row.reviewer_evidence and (row.reviewer_evidence.passages or row.reviewer_evidence.rationale) %}
+                  <details>
+                    <summary>Review evidence</summary>
+                    {% for passage in row.reviewer_evidence.passages %}
+                      <blockquote>{{ narrative[passage.start_offset:passage.end_offset] }}</blockquote>
+                    {% endfor %}
+                    {% if row.reviewer_evidence.rationale %}<p>{{ row.reviewer_evidence.rationale }}</p>{% endif %}
+                  </details>
+                {% endif %}
+              </td>
+              <td>
+                {{ status_labels[row.program_status] }}
+                {% if row.program_evidence %}
+                  <details>
+                    <summary>Program evidence</summary>
+                    <p>{{ row.program_evidence.assessment_reason }}</p>
+                    {% for passage in row.program_evidence.narrative_passages %}
+                      <blockquote>{{ passage.quote }}</blockquote>
+                    {% endfor %}
+                  </details>
+                {% endif %}
+              </td>
+              <td>{{ row.difference or '—' }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+{% endif %}
+{% endblock %}

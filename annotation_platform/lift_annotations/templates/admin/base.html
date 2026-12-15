@@ -39,6 +39,7 @@
     {% for endpoint, label in [
       ('admin.overview', 'Progress'), ('admin.users', 'People'),
       ('preparation.rules', 'Rules'), ('preparation.units', 'Units'), ('admin.cases', 'Cases'),
+      ('uscis_pilot.index', 'USCIS pilot'),
       ('admin.assignments', 'Assignments'), ('admin.items', 'Inclusion'),
       ('admin.exports', 'Exports')
     ] %}
@@ -47,7 +48,8 @@
         {% if request.endpoint == endpoint or
           (endpoint == 'preparation.rules' and request.endpoint in ('preparation.rule_editor', 'preparation.verified_rule_module')) or
           (endpoint == 'preparation.units' and request.endpoint == 'preparation.unit_code') or
-          (endpoint == 'admin.cases' and request.endpoint in ('admin.case_detail', 'admin.case_code', 'admin.save_case', 'admin.case_readiness'))
+          (endpoint == 'admin.cases' and request.endpoint in ('admin.case_detail', 'admin.case_code', 'admin.save_case', 'admin.case_readiness')) or
+          (endpoint == 'uscis_pilot.index' and request.blueprint == 'uscis_pilot')
         %}aria-current="page"{% endif %}
       >{{ label }}</a>
     {% endfor %}

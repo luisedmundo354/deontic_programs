@@ -1,0 +1,38 @@
+{% extends "admin/base.html" %}
+{% block admin_title %}{{ rule.title }}{% endblock %}
+{% block admin_description %}USCIS SIJ pilot rule{% endblock %}
+
+{% block admin_content %}
+<a class="btn" data-variant="ghost" href="{{ url_for('uscis_pilot.index') }}#uscis-rules-heading">Back to rule catalogue</a>
+
+<section class="card section-panel" aria-labelledby="uscis-rule-heading">
+  <h2 id="uscis-rule-heading">Rule summary</h2>
+  <p>{{ rule.description }}</p>
+  <h2>Authority excerpts</h2>
+  <ul class="admin-history">
+    {% for citation in rule.citations %}
+      {% set source = sources[citation.source_id] %}
+      <li>
+        <h3>{{ citation.provision }}</h3>
+        <blockquote>{{ citation.excerpt }}</blockquote>
+        <p><a href="{{ source.url }}">{{ source.citation }}</a></p>
+      </li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section class="card section-panel" aria-labelledby="uscis-rule-cases-heading">
+  <h2 id="uscis-rule-cases-heading">Case findings</h2>
+  <ul class="admin-history">
+    {% for case_number, item in reviewed_cases.items() %}
+      <li>
+        <div class="spread-row">
+          <h3><a href="{{ url_for('uscis_pilot.case_detail', case_number=case_number) }}#rule-{{ rule_id }}">{{ case_number }}</a></h3>
+          {{ status_badge(item.status) }}
+        </div>
+        <p>{{ item.finding }}</p>
+      </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}

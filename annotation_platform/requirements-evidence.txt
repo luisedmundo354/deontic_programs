@@ -1,0 +1,4 @@
+numpy==2.5.5
+onnxruntime==1.32.0
+pysbd==0.3.4
+tokenizers==0.22.2

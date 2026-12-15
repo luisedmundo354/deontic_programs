@@ -1,6 +1,6 @@
 {% extends "admin/base.html" %}
 {% from "macros.html" import annotation_panel, highlight_type, highlights_table %}
-{% block admin_title %}Rule {{ item_number }} · {{ item.title }}{% endblock %}
+{% block admin_title %}{{ presentation.item_name }} {{ item_number }} · {{ item.title }}{% endblock %}
 {% block admin_description %}{{ annotator.username }} · {{ item.document.title }} · read-only inspection{% endblock %}
 
 {% block admin_content %}
@@ -38,19 +38,22 @@
 </section>
 
 <div class="review-grid">
-  {{ annotation_panel('source', 'Original rule', item.source_text, [], editable=False) }}
-  {{ annotation_panel('representation', 'Representation', item.representation_text, [], editable=False) }}
+  {{ annotation_panel('source', presentation.source_title, item.source_text, [], editable=False,
+                      paragraphs=presentation.source_paragraphs(item.source_text),
+                      select_before_label=item.is_aao_inference_review) }}
+  {{ annotation_panel('representation', presentation.representation_title, item.representation_text, [], editable=False,
+                      select_before_label=item.is_aao_inference_review) }}
   <aside class="card issues-panel" aria-label="Saved highlights">
     <div class="issues-heading"><h2>Saved highlights</h2><span class="badge" data-variant="outline">{{ review.issues|length }}</span></div>
     {% call highlights_table() %}
       {% for issue in review.issues %}
         {% set detail_id = 'inspection-detail-' ~ issue.id %}
         <tr data-issue-id="{{ issue.id }}">
-          {{ highlight_type(issue.label, issue.side) }}
+          {{ highlight_type(issue.label, issue.side, presentation.pane_titles) }}
           <td>
             <button type="button" class="btn highlight-excerpt" data-variant="link"
                     data-inspection-jump="{{ issue.id }}">{{ issue.quote|truncate(72, true, '…', 0) }}</button>
-            {% if issue.label == 'contradictory' and not issue.link_group %}
+            {% if issue.label in ('contradictory', 'supported') and not issue.link_group %}
               <small class="highlight-status">Needs counterpart</small>
             {% endif %}
           </td>
@@ -64,7 +67,7 @@
               {% if issue.link_group %}
                 {% for counterpart in review.issues if counterpart.id != issue.id and counterpart.link_group == issue.link_group %}
                   <div class="field">
-                    <small>Counterpart in {{ 'Original rule' if counterpart.side == 'source' else 'Representation' }}</small>
+                    <small>Counterpart in {{ presentation.pane_titles[counterpart.side] }}</small>
                     <button type="button" class="btn highlight-quote" data-variant="link"
                             data-inspection-jump="{{ counterpart.id }}">{{ counterpart.quote }}</button>
                   </div>
@@ -88,10 +91,14 @@
   </details>
 {% endif %}
 
+{% if case_context %}{% include "case_review_context.html" %}{% endif %}
+
 <section class="card section-panel">
-  <h2>Overall assessment</h2>
+  <h2>{{ 'Case assessment' if presentation.note_only else 'Overall assessment' }}</h2>
   {% if not assignment.review %}
     <p>This reviewer has not saved a draft yet.</p>
+  {% elif presentation.note_only %}
+    {% if not review.comment %}<p>No assessment note saved yet.</p>{% endif %}
   {% elif review.cannot_assess %}
     <p><strong>Cannot assess</strong></p>
   {% elif review.rating %}

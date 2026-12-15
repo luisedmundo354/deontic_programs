@@ -9,6 +9,7 @@
 @import "./styles/documents.css";
 @import "./styles/review.css";
 @import "./styles/admin.css";
+@import "./styles/uscis-checklist.css";
 @import "./styles/preparation.css";
 
 @source "../lift_annotations/templates";

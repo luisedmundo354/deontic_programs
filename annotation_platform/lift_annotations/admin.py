@@ -12,6 +12,7 @@ from sqlalchemy.orm import selectinload
 from .admin_actions import AdminError, assign_items, change_assignment, create_account, set_disposition, update_account
 from .case_validation import validate_case_content
 from .db import get_session
+from .review_presentation import review_presentation
 from .exports import project_snapshot, summary_csv
 from .models import INCLUSION_DECISIONS, Assignment, AuditEvent, Document, FactualCase, Review, ReviewItem, User
 from .rule_labels import item_indices
@@ -275,6 +276,9 @@ def inspect(assignment_id):
     row = session.scalar(assignment_query().where(Assignment.id == assignment_id))
     if not row:
         abort(404)
+    document = row.item.document
+    context = row.item.review_context if document.presentation.note_only else None
+    presentation = review_presentation(document.review_type, context)
     events = list(session.scalars(
         select(AuditEvent).where(AuditEvent.assignment_id == assignment_id)
         .order_by(AuditEvent.created_at.desc(), AuditEvent.id)
@@ -287,6 +291,7 @@ def inspect(assignment_id):
     return render_template(
         "admin/review.html", assignment=row, item=row.item, review=review_data(row),
         annotator=people[row.user_id], events=events, people=people, boot=boot,
+        presentation=presentation, case_context=context,
         item_number=item_indices(session, [row.item])[row.item.id],
     )
 

@@ -8,7 +8,11 @@ export default defineConfig({
     emptyOutDir: true,
     cssCodeSplit: false,
     rollupOptions: {
-      input: {annotation: 'frontend/main.js', admin: 'frontend/admin.js'},
+      input: {
+        annotation: 'frontend/main.js',
+        admin: 'frontend/admin.js',
+        'uscis-checklist': 'frontend/uscis-checklist.js'
+      },
       output: {
         entryFileNames: '[name].js',
         assetFileNames: assetMetadata => assetMetadata.names?.some(

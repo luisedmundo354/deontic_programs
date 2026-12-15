@@ -1,8 +1,6 @@
 import {
-  availableCounterparts, counterpartFor, linkCounterpart, needsCounterpart, removeHighlight, unlinkCounterpart
+  availableCounterparts, canHaveCounterpart, counterpartFor, linkCounterpart, needsCounterpart, removeHighlight, unlinkCounterpart
 } from './review-pairs.js';
-
-const paneNames = {source: 'Original rule', representation: 'Representation'};
 
 function excerpt(quote) {
   const characters = Array.from(quote.replace(/\s+/g, ' ').trim());
@@ -27,15 +25,18 @@ function button(text, variant) {
   return control;
 }
 
-export function createReviewHighlights({highlights, readOnly, editable, jumpTo, onChange, onRemove}) {
+export function createReviewHighlights({highlights, paneTitles, readOnly, editable, scrollWithinTable, jumpTo, onChange, onRemove}) {
   const list = document.getElementById('issues-list');
+  const viewport = list.closest('.highlights-scroll');
   const panel = document.getElementById('highlights-panel');
   const toggle = document.getElementById('toggle-highlights');
+  const toggleLabel = document.getElementById('highlights-toggle-label');
   const count = document.getElementById('issue-count');
   const rows = new Map();
   let selectedId = null;
   let openDetailsId = null;
   let noteOpen = false;
+  let panelCollapsedByReviewer = false;
 
   const orderedHighlights = () => [...highlights].sort((first, second) =>
     first.side === second.side ? comparePosition(first, second) : first.side === 'source' ? -1 : 1
@@ -45,8 +46,13 @@ export function createReviewHighlights({highlights, readOnly, editable, jumpTo, 
   function setPanelOpen(open) {
     panel.hidden = !open;
     toggle.setAttribute('aria-expanded', String(open));
+    toggleLabel.textContent = open ? 'Hide highlights' : 'Show highlights';
   }
-  toggle.addEventListener('click', () => setPanelOpen(panel.hidden));
+  toggle.addEventListener('click', () => {
+    panelCollapsedByReviewer = !panel.hidden;
+    setPanelOpen(!panelCollapsedByReviewer);
+    if (!panel.hidden && scrollWithinTable) scrollToRow(rows.get(selectedId));
+  });
 
   function syncEditing() {
     list.querySelectorAll('[data-highlight-edit]').forEach(control => {
@@ -54,21 +60,51 @@ export function createReviewHighlights({highlights, readOnly, editable, jumpTo, 
     });
   }
 
+  function scrollToRow(row) {
+    if (!row) return;
+    if (!scrollWithinTable) {
+      row.scrollIntoView({block: 'nearest'});
+      return;
+    }
+    const viewportBounds = viewport.getBoundingClientRect();
+    const rowBounds = row.getBoundingClientRect();
+    if (rowBounds.top < viewportBounds.top) viewport.scrollTop += rowBounds.top - viewportBounds.top;
+    else if (rowBounds.bottom > viewportBounds.bottom) viewport.scrollTop += rowBounds.bottom - viewportBounds.bottom;
+  }
+
   function showHighlight(id, scroll = false) {
     rows.get(selectedId)?.classList.remove('selected');
     selectedId = id;
-    setPanelOpen(true);
     const row = rows.get(id);
     row?.classList.add('selected');
-    if (scroll) row?.scrollIntoView({block: 'nearest'});
+    if (panelCollapsedByReviewer) return;
+    setPanelOpen(true);
+    if (scroll) scrollToRow(row);
+  }
+
+  function bindRemoval(control, highlight) {
+    if (!control) return;
+    control.hidden = readOnly();
+    control.addEventListener('click', () => {
+      if (!editable()) return;
+      const counterpart = counterpartFor(highlights, highlight);
+      removeHighlight(highlights, highlight);
+      const nextId = counterpart?.id ?? orderedHighlights()[0]?.id ?? null;
+      selectedId = nextId;
+      openDetailsId = null;
+      noteOpen = false;
+      render();
+      (detailsButton(nextId) ?? toggle).focus();
+      onRemove();
+    });
   }
 
   function renderCounterpart(container, highlight) {
-    if (highlight.label !== 'contradictory') return;
+    if (!canHaveCounterpart(highlight)) return;
     const counterpart = counterpartFor(highlights, highlight);
     if (counterpart) {
       const caption = document.createElement('small');
-      caption.textContent = 'Counterpart in ' + paneNames[counterpart.side];
+      caption.textContent = 'Counterpart in ' + paneTitles[counterpart.side];
       const jump = button(counterpart.quote, 'link');
       jump.classList.add('highlight-quote');
       jump.addEventListener('click', () => jumpTo(counterpart));
@@ -95,7 +131,8 @@ export function createReviewHighlights({highlights, readOnly, editable, jumpTo, 
     if (!candidates.length) {
       const hint = document.createElement('small');
       const opposite = highlight.side === 'source' ? 'representation' : 'source';
-      hint.textContent = 'Mark an available passage in ' + paneNames[opposite] + ' as Contradictory.';
+      const label = highlight.label === 'supported' ? 'Supported' : 'Contradictory';
+      hint.textContent = 'Mark an available passage in ' + paneTitles[opposite] + ' as ' + label + '.';
       container.append(hint);
       return;
     }
@@ -132,15 +169,16 @@ export function createReviewHighlights({highlights, readOnly, editable, jumpTo, 
     showNote.textContent = canEdit ? (highlight.comment ? 'Edit note' : 'Add note') : 'View note';
     if (canEdit) showNote.dataset.highlightEdit = '';
     showNote.hidden = !canEdit && !highlight.comment;
-    remove.hidden = !canEdit;
-    actions.hidden = showNote.hidden && remove.hidden;
+    bindRemoval(remove, highlight);
+    const canRemoveInDetails = remove && canEdit;
+    actions.hidden = showNote.hidden && !canRemoveInDetails;
 
     function openNote(focus) {
       noteOpen = true;
       field.hidden = false;
       showNote.setAttribute('aria-expanded', 'true');
       showNote.hidden = true;
-      actions.hidden = remove.hidden;
+      actions.hidden = !canRemoveInDetails;
       if (canEdit) {
         const label = document.createElement('label');
         label.textContent = 'Note';
@@ -172,18 +210,6 @@ export function createReviewHighlights({highlights, readOnly, editable, jumpTo, 
       if (!canEdit || editable()) openNote(true);
     });
     if (noteOpen && (canEdit || highlight.comment)) openNote(false);
-    remove.addEventListener('click', () => {
-      if (!editable()) return;
-      const counterpart = counterpartFor(highlights, highlight);
-      removeHighlight(highlights, highlight);
-      const nextId = counterpart?.id ?? orderedHighlights()[0]?.id ?? null;
-      selectedId = nextId;
-      openDetailsId = null;
-      noteOpen = false;
-      render();
-      (detailsButton(nextId) ?? toggle).focus();
-      onRemove();
-    });
   }
 
   function render() {
@@ -199,17 +225,18 @@ export function createReviewHighlights({highlights, readOnly, editable, jumpTo, 
       const label = row.querySelector('[data-issue-label]');
       label.textContent = highlight.label[0].toUpperCase() + highlight.label.slice(1);
       const side = row.querySelector('[data-issue-side]');
-      side.textContent = paneNames[highlight.side];
+      side.textContent = paneTitles[highlight.side];
       side.dataset.side = highlight.side;
       const quote = row.querySelector('[data-issue-quote]');
       quote.textContent = excerpt(highlight.quote);
       quote.addEventListener('click', () => jumpTo(highlight));
       row.querySelector('[data-pair-status]').hidden = !needsCounterpart(highlight);
+      bindRemoval(row.querySelector('[data-remove-highlight]'), highlight);
 
       const details = row.querySelector('[data-highlight-details]');
       const detailsOpen = openDetailsId === highlight.id;
       details.setAttribute('aria-expanded', String(detailsOpen));
-      details.setAttribute('aria-label', 'Details for ' + paneNames[highlight.side] + ': ' + quote.textContent);
+      details.setAttribute('aria-label', 'Details for ' + paneTitles[highlight.side] + ': ' + quote.textContent);
       details.addEventListener('click', () => {
         openDetailsId = detailsOpen ? null : highlight.id;
         noteOpen = false;
@@ -237,6 +264,7 @@ export function createReviewHighlights({highlights, readOnly, editable, jumpTo, 
     if (!highlight) return false;
     if (openDetailsId !== highlight.id) noteOpen = false;
     openDetailsId = highlight.id;
+    panelCollapsedByReviewer = false;
     showHighlight(highlight.id);
     render();
     detailsButton(highlight.id)?.focus();

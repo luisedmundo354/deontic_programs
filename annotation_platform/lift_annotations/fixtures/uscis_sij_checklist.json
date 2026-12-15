@@ -1,0 +1,2105 @@
+{
+  "elements": {
+    "prescribed_sij_petition_filed": {
+      "rule_group_id": "filing-and-continuity",
+      "review_method": "evidence",
+      "question": "Was the petition filed on Form I-360 seeking SIJ classification?",
+      "authorities": [
+        {
+          "authority_source_id": "sij_modern",
+          "authority_provision": "8 CFR 204.11(d)(1)"
+        }
+      ],
+      "routes": {}
+    },
+    "qualifying_order_effective_start_by_filing": {
+      "rule_group_id": "filing-and-continuity",
+      "review_method": "calculated",
+      "question": "Did the qualifying order take legal effect by the petition filing date?",
+      "authorities": [
+        {
+          "authority_source_id": "sij_modern",
+          "authority_provision": "8 CFR 204.11(c)(3)(ii)"
+        },
+        {
+          "authority_source_id": "filing_eligibility",
+          "authority_provision": "8 CFR 103.2(b)(1)"
+        }
+      ],
+      "routes": {}
+    },
+    "order_had_not_terminated_at_filing": {
+      "rule_group_id": "filing-and-continuity",
+      "review_method": "judgment",
+      "question": "Was the qualifying order still in force at filing, considering any termination or vacatur?",
+      "authorities": [
+        {
+          "authority_source_id": "sij_modern",
+          "authority_provision": "8 CFR 204.11(c)(3)(ii)"
+        }
+      ],
+      "routes": {}
+    },
+    "qualifying_order_in_effect_at_filing": {
+      "rule_group_id": "filing-and-continuity",
+      "review_method": "derived",
+      "question": "Was the qualifying order in effect at filing?",
+      "authorities": [
+        {
+          "authority_source_id": "sij_modern",
+          "authority_provision": "8 CFR 204.11(c)(3)(ii)"
+        }
+      ],
+      "routes": {
+        "effective_start_and_no_termination": [
+          "qualifying_order_effective_start_by_filing",
+          "order_had_not_terminated_at_filing"
+        ]
+      }
+    },
+    "order_continued_through_adjudication": {
+      "rule_group_id": "filing-and-continuity",
+      "review_method": "judgment",
+      "question": "Did that qualifying order continue in effect through adjudication?",
+      "authorities": [
+        {
+          "authority_source_id": "sij_modern",
+          "authority_provision": "8 CFR 204.11(c)(3)(ii)"
+        }
+      ],
+      "routes": {}
+    },
+    "juvenile_jurisdiction_terminated_solely_due_to_age": {
+      "rule_group_id": "filing-and-continuity",
+      "review_method": "evidence",
+      "question": "Did the juvenile court's jurisdiction over the qualifying order terminate solely because of the petitioner's age?",
+      "authorities": [
+        {
+          "authority_source_id": "sij_modern",
+          "authority_provision": "8 CFR 204.11(c)(3)(ii)(B)"
+        }
+      ],
+      "routes": {}
+    },
+    "juvenile_jurisdiction_terminated_solely_for_permanency": {
+      "rule_group_id": "filing-and-continuity",
+      "review_method": "evidence",
+      "question": "Did juvenile court jurisdiction terminate solely because of adoption, permanent guardianship, or another child-welfare permanency goal?",
+      "authorities": [
+        {
+          "authority_source_id": "sij_modern",
+          "authority_provision": "8 CFR 204.11(c)(3)(ii)(A)"
+        }
+      ],
+      "routes": {}
+    },
+    "permanency_reunified_previously_nonviable_parent": {
+      "rule_group_id": "filing-and-continuity",
+      "review_method": "evidence",
+      "question": "Was the permanency outcome reunification with a parent the court previously found was not a viable reunification option?",
+      "authorities": [
+        {
+          "authority_source_id": "sij_modern",
+          "authority_provision": "8 CFR 204.11(c)(3)(ii)(A)"
+        }
+      ],
+      "routes": {}
+    },
+    "order_timing_requirement_satisfied": {
+      "rule_group_id": "filing-and-continuity",
+      "review_method": "derived",
+      "question": "Does the order satisfy the timing requirement through continued effect or a specified exception?",
+      "authorities": [
+        {
+          "authority_source_id": "sij_modern",
+          "authority_provision": "8 CFR 204.11(c)(3)(ii)"
+        },
+        {
+          "authority_source_id": "sij_final_rule_effective_date",
+          "authority_provision": "87 FR 13078, table 2"
+        }
+      ],
+      "routes": {
+        "ordinary_continuity": [
+          "qualifying_order_in_effect_at_filing",
+          "order_continued_through_adjudication"
+        ],
+        "age_termination_exception": [
+          "qualifying_order_effective_start_by_filing",
+          "juvenile_jurisdiction_terminated_solely_due_to_age",
+          "petitioner_under_twenty_one_at_filing"
+        ],
+        "permanency_termination_exception": [
+          "qualifying_order_effective_start_by_filing",
+          "juvenile_jurisdiction_terminated_solely_for_permanency",
+          "!permanency_reunified_previously_nonviable_parent"
+        ]
+      }
+    },
+    "petitioner_under_twenty_one_at_filing": {
+      "rule_group_id": "age-at-filing",
+      "review_method": "calculated",
+      "question": "Was the petitioner under 21 when the SIJ petition was filed?",
+      "authorities": [
+        {
+          "authority_source_id": "sij_modern",
+          "authority_provision": "8 CFR 204.11(b)(1)"
+        }
+      ],
+      "routes": {}
+    },
+    "qualifying_documentary_age_evidence_submitted": {
+      "rule_group_id": "age-at-filing",
+      "review_method": "judgment",
+      "question": "Did the petitioner submit a valid birth certificate, suitable official identification, or other evidence accepted as establishing age?",
+      "authorities": [
+        {
+          "authority_source_id": "sij_modern",
+          "authority_provision": "8 CFR 204.11(d)(2)"
+        }
+      ],
+      "routes": {}
+    },
+    "age_and_documentation_requirements_satisfied": {
+      "rule_group_id": "age-at-filing",
+      "review_method": "derived",
+      "question": "Are the filing-age and age-documentation requirements both established?",
+      "authorities": [
+        {
+          "authority_source_id": "sij_modern",
+          "authority_provision": "8 CFR 204.11(b)(1)"
+        },
+        {
+          "authority_source_id": "sij_modern",
+          "authority_provision": "8 CFR 204.11(d)(2)"
+        }
+      ],
+      "routes": {
+        "age_at_filing_and_documentation": [
+          "petitioner_under_twenty_one_at_filing",
+          "qualifying_documentary_age_evidence_submitted"
+        ]
+      }
+    },
+    "petitioner_unmarried_at_filing": {
+      "rule_group_id": "marital-status",
+      "review_method": "judgment",
+      "question": "Was the petitioner legally unmarried at filing?",
+      "authorities": [
+        {
+          "authority_source_id": "sij_modern",
+          "authority_provision": "8 CFR 204.11(b)(2)"
+        },
+        {
+          "authority_source_id": "preponderance",
+          "authority_provision": "25 I&N Dec. 369, 375–76"
+        }
+      ],
+      "routes": {}
+    },
+    "petitioner_unmarried_at_adjudication": {
+      "rule_group_id": "marital-status",
+      "review_method": "judgment",
+      "question": "Was the petitioner legally unmarried at adjudication?",
+      "authorities": [
+        {
+          "authority_source_id": "sij_modern",
+          "authority_provision": "8 CFR 204.11(b)(2)"
+        },
+        {
+          "authority_source_id": "preponderance",
+          "authority_provision": "25 I&N Dec. 369, 375–76"
+        }
+      ],
+      "routes": {}
+    },
+    "marital_status_requirement_satisfied": {
+      "rule_group_id": "marital-status",
+      "review_method": "derived",
+      "question": "Is unmarried status established at both required times?",
+      "authorities": [
+        {
+          "authority_source_id": "sij_modern",
+          "authority_provision": "8 CFR 204.11(b)(2)"
+        }
+      ],
+      "routes": {
+        "unmarried_at_both_required_times": [
+          "petitioner_unmarried_at_filing",
+          "petitioner_unmarried_at_adjudication"
+        ]
+      }
+    },
+    "petitioner_physically_present_at_filing": {
+      "rule_group_id": "physical-presence",
+      "review_method": "evidence",
+      "question": "Was the petitioner physically present in the United States at filing?",
+      "authorities": [
+        {
+          "authority_source_id": "sij_modern",
+          "authority_provision": "8 CFR 204.11(b)(3)"
+        },
+        {
+          "authority_source_id": "sij_final_rule_effective_date",
+          "authority_provision": "87 FR 13078, table 2"
+        }
+      ],
+      "routes": {}
+    },
+    "petitioner_physically_present_at_adjudication": {
+      "rule_group_id": "physical-presence",
+      "review_method": "evidence",
+      "question": "Was the petitioner physically present in the United States at adjudication?",
+      "authorities": [
+        {
+          "authority_source_id": "sij_modern",
+          "authority_provision": "8 CFR 204.11(b)(3)"
+        },
+        {
+          "authority_source_id": "sij_final_rule_effective_date",
+          "authority_provision": "87 FR 13078, table 2"
+        }
+      ],
+      "routes": {}
+    },
+    "physical_presence_requirement_satisfied": {
+      "rule_group_id": "physical-presence",
+      "review_method": "derived",
+      "question": "Is physical presence established at both required times?",
+      "authorities": [
+        {
+          "authority_source_id": "sij_modern",
+          "authority_provision": "8 CFR 204.11(b)(3)"
+        },
+        {
+          "authority_source_id": "sij_final_rule_effective_date",
+          "authority_provision": "87 FR 13078, table 2"
+        }
+      ],
+      "routes": {
+        "physical_presence_at_both_required_times": [
+          "petitioner_physically_present_at_filing",
+          "petitioner_physically_present_at_adjudication"
+        ]
+      }
+    },
+    "court_exercised_state_juvenile_authority": {
+      "rule_group_id": "court-authority",
+      "review_method": "judgment",
+      "question": "Did the court exercise its authority over the petitioner as a juvenile under applicable state law?",
+      "authorities": [
+        {
+          "authority_source_id": "sij_modern",
+          "authority_provision": "8 CFR 204.11(a)"
+        },
+        {
+          "authority_source_id": "sij_modern",
+          "authority_provision": "8 CFR 204.11(c)(3)(i)"
+        }
+      ],
+      "routes": {}
+    },
+    "order_was_duly_issued_by_authorized_court": {
+      "rule_group_id": "court-authority",
+      "review_method": "judgment",
+      "question": "Was the order duly issued by the court, including an authorized signature where disputed?",
+      "authorities": [
+        {
+          "authority_source_id": "sij_modern",
+          "authority_provision": "8 CFR 204.11(c)(3)(i)"
+        },
+        {
+          "authority_source_id": "preponderance",
+          "authority_provision": "25 I&N Dec. 369, 375–76"
+        }
+      ],
+      "routes": {}
+    },
+    "juvenile_court_order_submitted": {
+      "rule_group_id": "court-authority",
+      "review_method": "evidence",
+      "question": "Was the relevant juvenile court order submitted in the proceeding?",
+      "authorities": [
+        {
+          "authority_source_id": "sij_modern",
+          "authority_provision": "8 CFR 204.11(d)(3)"
+        }
+      ],
+      "routes": {}
+    },
+    "court_authority_requirement_satisfied": {
+      "rule_group_id": "court-authority",
+      "review_method": "derived",
+      "question": "Are the court's juvenile authority and due issuance both established?",
+      "authorities": [
+        {
+          "authority_source_id": "sij_modern",
+          "authority_provision": "8 CFR 204.11(c)(3)(i)"
+        }
+      ],
+      "routes": {
+        "authorized_issuance_under_state_law": [
+          "court_exercised_state_juvenile_authority",
+          "order_was_duly_issued_by_authorized_court"
+        ]
+      }
+    },
+    "court_declared_dependency_under_state_law": {
+      "rule_group_id": "dependency-or-placement",
+      "review_method": "evidence",
+      "question": "Did the juvenile court declare the petitioner dependent on the court under state law?",
+      "authorities": [
+        {
+          "authority_source_id": "sij_modern",
+          "authority_provision": "8 CFR 204.11(c)(1)(i)(A)"
+        }
+      ],
+      "routes": {}
+    },
+    "court_ordered_qualifying_custody_under_state_law": {
+      "rule_group_id": "dependency-or-placement",
+      "review_method": "evidence",
+      "question": "Did the juvenile court place the petitioner with a qualifying agency, department, individual, or entity under state law?",
+      "authorities": [
+        {
+          "authority_source_id": "sij_modern",
+          "authority_provision": "8 CFR 204.11(c)(1)(i)(B)"
+        }
+      ],
+      "routes": {}
+    },
+    "dependency_or_placement_requirement_satisfied": {
+      "rule_group_id": "dependency-or-placement",
+      "review_method": "derived",
+      "question": "Is at least one qualifying court-ordered dependency or placement route established?",
+      "authorities": [
+        {
+          "authority_source_id": "sij_modern",
+          "authority_provision": "8 CFR 204.11(c)(1)(i)"
+        }
+      ],
+      "routes": {
+        "dependency_route": [
+          "court_declared_dependency_under_state_law"
+        ],
+        "custody_route": [
+          "court_ordered_qualifying_custody_under_state_law"
+        ]
+      }
+    },
+    "court_found_reunification_with_parent_not_viable": {
+      "rule_group_id": "parental-reunification",
+      "review_method": "evidence",
+      "question": "Did the juvenile court find reunification with at least one parent nonviable?",
+      "authorities": [
+        {
+          "authority_source_id": "sij_modern",
+          "authority_provision": "8 CFR 204.11(c)(1)(ii)"
+        }
+      ],
+      "routes": {}
+    },
+    "nonviability_based_on_named_state_mistreatment": {
+      "rule_group_id": "parental-reunification",
+      "review_method": "evidence",
+      "question": "Did the court ground nonviability in abuse, abandonment, or neglect under state law?",
+      "authorities": [
+        {
+          "authority_source_id": "sij_modern",
+          "authority_provision": "8 CFR 204.11(c)(1)(ii)"
+        }
+      ],
+      "routes": {}
+    },
+    "nonviability_based_on_other_state_ground": {
+      "rule_group_id": "parental-reunification",
+      "review_method": "evidence",
+      "question": "Did the court ground nonviability in another basis under state law?",
+      "authorities": [
+        {
+          "authority_source_id": "sij_modern",
+          "authority_provision": "8 CFR 204.11(c)(1)(ii)"
+        },
+        {
+          "authority_source_id": "sij_modern",
+          "authority_provision": "8 CFR 204.11(d)(4)"
+        }
+      ],
+      "routes": {}
+    },
+    "legal_similarity_of_other_state_ground_documented": {
+      "rule_group_id": "parental-reunification",
+      "review_method": "judgment",
+      "question": "Does the evidence establish the required legal similarity of that other state-law ground?",
+      "authorities": [
+        {
+          "authority_source_id": "sij_modern",
+          "authority_provision": "8 CFR 204.11(d)(4)"
+        }
+      ],
+      "routes": {}
+    },
+    "nonreunification_requirement_satisfied": {
+      "rule_group_id": "parental-reunification",
+      "review_method": "derived",
+      "question": "Is the required nonreunification finding supported on a qualifying ground?",
+      "authorities": [
+        {
+          "authority_source_id": "sij_modern",
+          "authority_provision": "8 CFR 204.11(c)(1)(ii)"
+        },
+        {
+          "authority_source_id": "sij_modern",
+          "authority_provision": "8 CFR 204.11(d)(4)"
+        }
+      ],
+      "routes": {
+        "enumerated_mistreatment_basis": [
+          "court_found_reunification_with_parent_not_viable",
+          "nonviability_based_on_named_state_mistreatment"
+        ],
+        "documented_similar_basis": [
+          "court_found_reunification_with_parent_not_viable",
+          "nonviability_based_on_other_state_ground",
+          "legal_similarity_of_other_state_ground_documented"
+        ]
+      }
+    },
+    "authorized_decision_found_return_not_in_best_interest": {
+      "rule_group_id": "best-interest",
+      "review_method": "evidence",
+      "question": "Did the juvenile court or another authorized decision maker find return contrary to the petitioner's best interest?",
+      "authorities": [
+        {
+          "authority_source_id": "sij_modern",
+          "authority_provision": "8 CFR 204.11(c)(2)(i)"
+        }
+      ],
+      "routes": {}
+    },
+    "destination_is_relevant_nationality_or_habitual_residence": {
+      "rule_group_id": "best-interest",
+      "review_method": "judgment",
+      "question": "Is the destination the petitioner's or a parent's country of nationality or last habitual residence?",
+      "authorities": [
+        {
+          "authority_source_id": "sij_modern",
+          "authority_provision": "8 CFR 204.11(c)(2)(i)"
+        }
+      ],
+      "routes": {}
+    },
+    "best_interest_requirement_satisfied": {
+      "rule_group_id": "best-interest",
+      "review_method": "derived",
+      "question": "Are the return determination and the required connection to the destination both supported?",
+      "authorities": [
+        {
+          "authority_source_id": "sij_modern",
+          "authority_provision": "8 CFR 204.11(c)(2)(i)"
+        }
+      ],
+      "routes": {
+        "return_determination_and_country_connection": [
+          "authorized_decision_found_return_not_in_best_interest",
+          "destination_is_relevant_nationality_or_habitual_residence"
+        ]
+      }
+    },
+    "primary_protective_purpose_established": {
+      "rule_group_id": "uscis-consent",
+      "review_method": "judgment",
+      "question": "Was obtaining relief from qualifying parental mistreatment a primary reason the required findings were sought?",
+      "authorities": [
+        {
+          "authority_source_id": "sij_modern",
+          "authority_provision": "8 CFR 204.11(b)(5)"
+        },
+        {
+          "authority_source_id": "preponderance",
+          "authority_provision": "25 I&N Dec. 369, 375–76"
+        }
+      ],
+      "routes": {}
+    },
+    "dependency_or_placement_factual_basis_documented": {
+      "rule_group_id": "uscis-consent",
+      "review_method": "evidence",
+      "question": "Do the submitted materials document the factual basis for the dependency or placement determination?",
+      "authorities": [
+        {
+          "authority_source_id": "sij_modern",
+          "authority_provision": "8 CFR 204.11(d)(5)(i)"
+        }
+      ],
+      "routes": {}
+    },
+    "nonreunification_factual_basis_documented": {
+      "rule_group_id": "uscis-consent",
+      "review_method": "evidence",
+      "question": "Do the materials document the factual basis for nonreunification?",
+      "authorities": [
+        {
+          "authority_source_id": "sij_modern",
+          "authority_provision": "8 CFR 204.11(d)(5)(i)"
+        }
+      ],
+      "routes": {}
+    },
+    "best_interest_factual_basis_documented": {
+      "rule_group_id": "uscis-consent",
+      "review_method": "evidence",
+      "question": "Do the materials document the factual basis for the return finding?",
+      "authorities": [
+        {
+          "authority_source_id": "sij_modern",
+          "authority_provision": "8 CFR 204.11(d)(5)(i)"
+        }
+      ],
+      "routes": {}
+    },
+    "court_granted_or_recognized_protective_relief": {
+      "rule_group_id": "uscis-consent",
+      "review_method": "evidence",
+      "question": "Did the court grant or recognize relief from qualifying parental mistreatment?",
+      "authorities": [
+        {
+          "authority_source_id": "sij_modern",
+          "authority_provision": "8 CFR 204.11(d)(5)(ii)"
+        }
+      ],
+      "routes": {}
+    },
+    "record_supports_exercising_uscis_consent": {
+      "rule_group_id": "uscis-consent",
+      "review_method": "judgment",
+      "question": "Weighing any material conflicts, does the case support granting USCIS consent to the SIJ request?",
+      "authorities": [
+        {
+          "authority_source_id": "sij_modern",
+          "authority_provision": "8 CFR 204.11(b)(5)"
+        },
+        {
+          "authority_source_id": "preponderance",
+          "authority_provision": "25 I&N Dec. 369, 375–76"
+        }
+      ],
+      "routes": {}
+    },
+    "uscis_consent_requirements_satisfied": {
+      "rule_group_id": "uscis-consent",
+      "review_method": "derived",
+      "question": "Do the purpose, evidence, relief, and consent findings support the consent requirement?",
+      "authorities": [
+        {
+          "authority_source_id": "sij_modern",
+          "authority_provision": "8 CFR 204.11(b)(5)"
+        },
+        {
+          "authority_source_id": "sij_modern",
+          "authority_provision": "8 CFR 204.11(d)(5)(i)"
+        },
+        {
+          "authority_source_id": "sij_modern",
+          "authority_provision": "8 CFR 204.11(d)(5)(ii)"
+        }
+      ],
+      "routes": {
+        "bona_fide_protective_relief_with_consent": [
+          "primary_protective_purpose_established",
+          "dependency_or_placement_factual_basis_documented",
+          "nonreunification_factual_basis_documented",
+          "best_interest_factual_basis_documented",
+          "court_granted_or_recognized_protective_relief",
+          "record_supports_exercising_uscis_consent"
+        ]
+      }
+    },
+    "petitioner_in_federal_hhs_custody_when_order_obtained": {
+      "rule_group_id": "federal-hhs-consent",
+      "review_method": "evidence",
+      "question": "Was the petitioner in federal HHS custody when the relevant order was obtained?",
+      "authorities": [
+        {
+          "authority_source_id": "sij_modern",
+          "authority_provision": "8 CFR 204.11(d)(6)(i)–(ii)"
+        }
+      ],
+      "routes": {}
+    },
+    "order_changed_federal_hhs_custody_or_placement": {
+      "rule_group_id": "federal-hhs-consent",
+      "review_method": "evidence",
+      "question": "Did that order alter federal HHS custody or placement?",
+      "authorities": [
+        {
+          "authority_source_id": "sij_modern",
+          "authority_provision": "8 CFR 204.11(d)(6)(ii)"
+        },
+        {
+          "authority_source_id": "sij_statute_2021",
+          "authority_provision": "8 USC 1101(a)(27)(J)(iii)(I)"
+        }
+      ],
+      "routes": {}
+    },
+    "specific_federal_hhs_consent_documented": {
+      "rule_group_id": "federal-hhs-consent",
+      "review_method": "evidence",
+      "question": "Did the petitioner provide documentation of specific HHS consent to that order?",
+      "authorities": [
+        {
+          "authority_source_id": "sij_modern",
+          "authority_provision": "8 CFR 204.11(d)(6)"
+        },
+        {
+          "authority_source_id": "sij_statute_2021",
+          "authority_provision": "8 USC 1101(a)(27)(J)(iii)(I)"
+        }
+      ],
+      "routes": {}
+    },
+    "federal_hhs_documentation_trigger_established": {
+      "rule_group_id": "federal-hhs-consent",
+      "review_method": "derived",
+      "question": "Does the order trigger the specific HHS consent documentation requirement?",
+      "authorities": [
+        {
+          "authority_source_id": "sij_modern",
+          "authority_provision": "8 CFR 204.11(d)(6)"
+        }
+      ],
+      "routes": {
+        "alteration_while_in_federal_custody": [
+          "petitioner_in_federal_hhs_custody_when_order_obtained",
+          "order_changed_federal_hhs_custody_or_placement"
+        ]
+      }
+    },
+    "federal_hhs_condition_resolved": {
+      "rule_group_id": "federal-hhs-consent",
+      "review_method": "derived",
+      "question": "Is specific HHS consent documented or is there evidence that the requirement does not apply?",
+      "authorities": [
+        {
+          "authority_source_id": "sij_modern",
+          "authority_provision": "8 CFR 204.11(d)(6)"
+        },
+        {
+          "authority_source_id": "sij_statute_2021",
+          "authority_provision": "8 USC 1101(a)(27)(J)(iii)(I)"
+        }
+      ],
+      "routes": {
+        "documented_specific_consent": [
+          "specific_federal_hhs_consent_documented"
+        ],
+        "documented_absence_of_trigger": [
+          "!federal_hhs_documentation_trigger_established"
+        ]
+      }
+    },
+    "qualifying_juvenile_order_requirement_satisfied": {
+      "rule_group_id": "court-authority",
+      "review_method": "derived",
+      "question": "Is a submitted qualifying juvenile court order or set of orders established?",
+      "authorities": [
+        {
+          "authority_source_id": "sij_modern",
+          "authority_provision": "8 CFR 204.11(b)(4)"
+        },
+        {
+          "authority_source_id": "sij_modern",
+          "authority_provision": "8 CFR 204.11(c)"
+        },
+        {
+          "authority_source_id": "sij_modern",
+          "authority_provision": "8 CFR 204.11(d)(3)"
+        }
+      ],
+      "routes": {
+        "qualifying_order_contents_timing_and_submission": [
+          "court_authority_requirement_satisfied",
+          "juvenile_court_order_submitted",
+          "dependency_or_placement_requirement_satisfied",
+          "nonreunification_requirement_satisfied",
+          "best_interest_requirement_satisfied",
+          "order_timing_requirement_satisfied"
+        ]
+      }
+    },
+    "sij_eligibility_supported_on_record": {
+      "rule_group_id": "burden-of-proof",
+      "review_method": "derived",
+      "question": "Do the established findings support SIJ eligibility under the applicable evidentiary standard?",
+      "authorities": [
+        {
+          "authority_source_id": "preponderance",
+          "authority_provision": "25 I&N Dec. 369, 375–76"
+        },
+        {
+          "authority_source_id": "sij_modern",
+          "authority_provision": "8 CFR 204.11(b)–(d)"
+        }
+      ],
+      "routes": {
+        "all_sij_requirements_supported": [
+          "prescribed_sij_petition_filed",
+          "age_and_documentation_requirements_satisfied",
+          "marital_status_requirement_satisfied",
+          "physical_presence_requirement_satisfied",
+          "qualifying_juvenile_order_requirement_satisfied",
+          "federal_hhs_condition_resolved",
+          "uscis_consent_requirements_satisfied"
+        ]
+      }
+    },
+    "merits_appeal_of_sij_denial": {
+      "rule_group_id": "appeal-disposition",
+      "review_method": "evidence",
+      "question": "Is this a merits appeal of an SIJ petition denial?",
+      "authorities": [
+        {
+          "authority_source_id": "aao_dispositions",
+          "authority_provision": "USCIS PM-602-0087, appeal disposition"
+        }
+      ],
+      "routes": {}
+    },
+    "final_adverse_ground_for_appeal_established": {
+      "rule_group_id": "appeal-disposition",
+      "review_method": "judgment",
+      "question": "Does the record establish a sufficient ground for final dismissal of this appeal?",
+      "authorities": [
+        {
+          "authority_source_id": "aao_dispositions",
+          "authority_provision": "USCIS PM-602-0087, appeal disposition"
+        },
+        {
+          "authority_source_id": "preponderance",
+          "authority_provision": "25 I&N Dec. 369, 375–76"
+        }
+      ],
+      "routes": {}
+    },
+    "further_adjudication_ground_for_appeal_established": {
+      "rule_group_id": "appeal-disposition",
+      "review_method": "judgment",
+      "question": "Does the record establish a reason to return the case for further adjudication?",
+      "authorities": [
+        {
+          "authority_source_id": "aao_dispositions",
+          "authority_provision": "USCIS PM-602-0087, appeal disposition"
+        }
+      ],
+      "routes": {}
+    },
+    "favorable_sij_appeal_disposition_supported": {
+      "rule_group_id": "appeal-disposition",
+      "review_method": "derived",
+      "question": "Do the merits and appeal posture support sustaining this appeal?",
+      "authorities": [
+        {
+          "authority_source_id": "aao_dispositions",
+          "authority_provision": "USCIS PM-602-0087, appeal disposition"
+        }
+      ],
+      "routes": {
+        "merits_and_posture_support_sustaining": [
+          "merits_appeal_of_sij_denial",
+          "sij_eligibility_supported_on_record"
+        ]
+      }
+    },
+    "dismissal_of_sij_appeal_supported": {
+      "rule_group_id": "appeal-disposition",
+      "review_method": "derived",
+      "question": "Do the established grounds and appeal posture support dismissal?",
+      "authorities": [
+        {
+          "authority_source_id": "aao_dispositions",
+          "authority_provision": "USCIS PM-602-0087, appeal disposition"
+        }
+      ],
+      "routes": {
+        "final_adverse_ground_and_appeal_posture": [
+          "merits_appeal_of_sij_denial",
+          "final_adverse_ground_for_appeal_established"
+        ]
+      }
+    },
+    "remand_of_sij_appeal_supported": {
+      "rule_group_id": "appeal-disposition",
+      "review_method": "derived",
+      "question": "Do the established grounds and appeal posture support remand?",
+      "authorities": [
+        {
+          "authority_source_id": "aao_dispositions",
+          "authority_provision": "USCIS PM-602-0087, appeal disposition"
+        }
+      ],
+      "routes": {
+        "further_adjudication_ground_and_appeal_posture": [
+          "merits_appeal_of_sij_denial",
+          "further_adjudication_ground_for_appeal_established"
+        ]
+      }
+    }
+  },
+  "authorities": {
+    "sij_modern": {
+      "title": "Special immigrant juvenile classification",
+      "citation": "8 CFR 204.11(b)-(d), 2024 annual edition",
+      "url": "https://www.govinfo.gov/content/pkg/CFR-2024-title8-vol1/pdf/CFR-2024-title8-vol1-sec204-11.pdf"
+    },
+    "filing_eligibility": {
+      "title": "Eligibility at filing and through adjudication",
+      "citation": "8 CFR 103.2(b)(1), 2024 annual edition",
+      "url": "https://www.govinfo.gov/content/pkg/CFR-2024-title8-vol1/pdf/CFR-2024-title8-vol1-sec103-2.pdf"
+    },
+    "sij_statute_2021": {
+      "title": "Statutory definition of a special immigrant juvenile",
+      "citation": "8 USC 1101(a)(27)(J), 2021 edition",
+      "url": "https://www.govinfo.gov/content/pkg/USCODE-2021-title8/html/USCODE-2021-title8-chap12-subchapI-sec1101.htm"
+    },
+    "sij_final_rule_effective_date": {
+      "title": "Effective date of the revised SIJ regulation",
+      "citation": "87 FR 13066, March 8, 2022, effective April 7, 2022",
+      "url": "https://www.govinfo.gov/content/pkg/FR-2022-03-08/pdf/2022-04698.pdf"
+    },
+    "preponderance": {
+      "title": "Matter of Chawathe",
+      "citation": "Matter of Chawathe, 25 I&N Dec. 369 (AAO 2010)",
+      "url": "https://www.justice.gov/eoir/vll/intdec/vol25/3700.pdf"
+    },
+    "aao_dispositions": {
+      "title": "Administrative Appeals Office disposition authority",
+      "citation": "USCIS PM-602-0087, July 2, 2013",
+      "url": "https://www.uscis.gov/sites/default/files/document/memos/AAO%20Policy%20Memo%2007-02-2013.pdf"
+    }
+  },
+  "groups": {
+    "filing-and-continuity": "Filing and continuity of the juvenile court order",
+    "age-at-filing": "Age at filing and evidence of age",
+    "marital-status": "Unmarried at filing and adjudication",
+    "physical-presence": "Physical presence in the United States",
+    "court-authority": "Juvenile court authority under state law",
+    "dependency-or-placement": "Dependency or qualifying placement",
+    "parental-reunification": "Nonviable reunification under state law",
+    "best-interest": "Best-interest determination about return",
+    "uscis-consent": "Bona fide relief and USCIS consent",
+    "federal-hhs-consent": "Conditional consent from federal HHS",
+    "burden-of-proof": "Preponderance of the evidence",
+    "appeal-disposition": "Appeal disposition"
+  },
+  "outcome_elements": {
+    "accepted": "favorable_sij_appeal_disposition_supported",
+    "dismissed": "dismissal_of_sij_appeal_supported",
+    "remanded": "remand_of_sij_appeal_supported"
+  },
+  "cases": {
+    "FEB212024_01C6101": {
+      "narrative": "The Petitioner seeks classification as a special immigrant juvenile. The Director of the National Benefits Center denied the Form I-360 after concluding that the record did not establish the required state-law findings concerning parental mistreatment. The Director stated that the court order then in the record did not provide a sufficient factual basis for why reunification with one or both parents was not viable or why return to El Salvador was not in the Petitioner's best interest, and also stated that the order did not reference state law in making an abandonment finding. The Director further noted that, during a credible fear interview conducted after the Petitioner's attempted entry into the United States, the Petitioner had indicated that he was married. The petition had initially been approved, but the Director revoked the approval after issuing a notice of intent to revoke. The Director later reopened the case on other grounds, requested evidence, and denied the reopened petition. The matter was then brought on appeal.\n\nOn appeal, the Petitioner submitted a nunc pro tunc amended special juvenile order from the New York Family Court. The amendment was backdated to the date the original order was issued. According to that order, although it was signed in 2023, the court had taken initial jurisdiction over the Petitioner's case when he was under 21. The amended order states that the Petitioner's parents abandoned him, cites New York legal authorities in support of that finding, and says that reunification with his parents is not viable for that reason. In support, the order states that the Petitioner's biological parents have not had contact with him and have not provided care or support. The order also states that return to El Salvador is not in the Petitioner's best interest because his parents are not a viable resource there and he has no other person there able to provide for his needs.\n\nRegarding marital status, the Petitioner states that he has never been legally married. He states that he had a partner in El Salvador with whom he had a child and that he provided her information during his credible fear interview. He explains that his use of the term \"wife\" for the mother of his child reflected local usage for cohabiting partners rather than a formal marriage. He also resubmitted his birth certificate and a municipal letter. The letter stated that, because there was no amendment on his birth certificate, his civil status had not changed from single to married. The amended order likewise states that the New York Family Court found him unmarried when the initial order was entered and that he remained unmarried until the time of the amendment.",
+      "question": "What is the disposition of this appeal: Accepted, Dismissed, or Remanded?",
+      "content_hash": "add782e100ad8b135c268426d92669b898fc046321db164787e89c027e144b62",
+      "prolog_reference": {
+        "historical_appeal_disposition": "Accepted",
+        "prolog_appeal_result": "abstain",
+        "elements": {
+          "prescribed_sij_petition_filed": {
+            "evidence_status": "supported",
+            "source_evidence": {
+              "evidence_status": "supported",
+              "assessment_reason": "The narrative identifies the requested classification and form.",
+              "narrative_passages": [
+                {
+                  "paragraph_number": 1,
+                  "start_offset": 0,
+                  "end_offset": 68,
+                  "quote": "The Petitioner seeks classification as a special immigrant juvenile."
+                },
+                {
+                  "paragraph_number": 1,
+                  "start_offset": 69,
+                  "end_offset": 135,
+                  "quote": "The Director of the National Benefits Center denied the Form I-360"
+                }
+              ]
+            }
+          },
+          "qualifying_order_effective_start_by_filing": {
+            "evidence_status": "unresolved",
+            "source_evidence": {
+              "evidence_status": "unresolved",
+              "assessment_reason": "The supplied dates do not establish the legal effective start of the qualifying order relative to filing. The issuance and amendment information leaves at least one required date unknown.",
+              "narrative_passages": [
+                {
+                  "paragraph_number": 2,
+                  "start_offset": 1231,
+                  "end_offset": 1377,
+                  "quote": "According to that order, although it was signed in 2023, the court had taken initial jurisdiction over the Petitioner's case when he was under 21."
+                },
+                {
+                  "paragraph_number": 2,
+                  "start_offset": 1160,
+                  "end_offset": 1230,
+                  "quote": "The amendment was backdated to the date the original order was issued."
+                }
+              ]
+            }
+          },
+          "order_had_not_terminated_at_filing": {
+            "evidence_status": "unresolved",
+            "source_evidence": {
+              "evidence_status": "unresolved",
+              "assessment_reason": "The amendment identifies the effective date by reference to the original order. The narrative supplies neither the filing date nor a record of the order's status on that date.",
+              "narrative_passages": [
+                {
+                  "paragraph_number": 2,
+                  "start_offset": 1160,
+                  "end_offset": 1230,
+                  "quote": "The amendment was backdated to the date the original order was issued."
+                }
+              ]
+            }
+          },
+          "qualifying_order_in_effect_at_filing": {
+            "evidence_status": "unresolved"
+          },
+          "order_continued_through_adjudication": {
+            "evidence_status": "unresolved",
+            "source_evidence": {
+              "evidence_status": "unresolved",
+              "assessment_reason": "The narrative lacks enough dates or evidence of jurisdiction to establish continued effect through adjudication.",
+              "narrative_passages": [
+                {
+                  "paragraph_number": 2,
+                  "start_offset": 1231,
+                  "end_offset": 1377,
+                  "quote": "According to that order, although it was signed in 2023, the court had taken initial jurisdiction over the Petitioner's case when he was under 21."
+                }
+              ]
+            }
+          },
+          "juvenile_jurisdiction_terminated_solely_due_to_age": {
+            "evidence_status": "unresolved"
+          },
+          "juvenile_jurisdiction_terminated_solely_for_permanency": {
+            "evidence_status": "unresolved"
+          },
+          "permanency_reunified_previously_nonviable_parent": {
+            "evidence_status": "unresolved"
+          },
+          "order_timing_requirement_satisfied": {
+            "evidence_status": "unresolved"
+          },
+          "petitioner_under_twenty_one_at_filing": {
+            "evidence_status": "unresolved",
+            "source_evidence": {
+              "evidence_status": "unresolved",
+              "assessment_reason": "The age when the court took jurisdiction and the age at immigration filing are separate. The narrative does not supply the age and dates needed for this comparison.",
+              "narrative_passages": []
+            }
+          },
+          "qualifying_documentary_age_evidence_submitted": {
+            "evidence_status": "unresolved",
+            "source_evidence": {
+              "evidence_status": "unresolved",
+              "assessment_reason": "The birth certificate is described as civil-status evidence. Its date of birth and its treatment as documentary age evidence are unreported.",
+              "narrative_passages": [
+                {
+                  "paragraph_number": 3,
+                  "start_offset": 2313,
+                  "end_offset": 2378,
+                  "quote": "He also resubmitted his birth certificate and a municipal letter."
+                }
+              ]
+            }
+          },
+          "age_and_documentation_requirements_satisfied": {
+            "evidence_status": "unresolved"
+          },
+          "petitioner_unmarried_at_filing": {
+            "evidence_status": "unresolved",
+            "source_evidence": {
+              "evidence_status": "unresolved",
+              "assessment_reason": "The interview, subsequent explanation, civil-registry letter and court finding need to be weighed. The filing date is unspecified.",
+              "narrative_passages": [
+                {
+                  "paragraph_number": 1,
+                  "start_offset": 722,
+                  "end_offset": 771,
+                  "quote": "the Petitioner had indicated that he was married."
+                },
+                {
+                  "paragraph_number": 3,
+                  "start_offset": 2164,
+                  "end_offset": 2312,
+                  "quote": "He explains that his use of the term \"wife\" for the mother of his child reflected local usage for cohabiting partners rather than a formal marriage."
+                },
+                {
+                  "paragraph_number": 3,
+                  "start_offset": 2379,
+                  "end_offset": 2516,
+                  "quote": "The letter stated that, because there was no amendment on his birth certificate, his civil status had not changed from single to married."
+                },
+                {
+                  "paragraph_number": 3,
+                  "start_offset": 2556,
+                  "end_offset": 2700,
+                  "quote": "the New York Family Court found him unmarried when the initial order was entered and that he remained unmarried until the time of the amendment."
+                }
+              ]
+            }
+          },
+          "petitioner_unmarried_at_adjudication": {
+            "evidence_status": "unresolved",
+            "source_evidence": {
+              "evidence_status": "unresolved",
+              "assessment_reason": "The court finding runs to the amendment and the petitioner asserts he has never been legally married. Whether the evidence establishes status at adjudication requires review.",
+              "narrative_passages": [
+                {
+                  "paragraph_number": 3,
+                  "start_offset": 1931,
+                  "end_offset": 2018,
+                  "quote": "Regarding marital status, the Petitioner states that he has never been legally married."
+                },
+                {
+                  "paragraph_number": 1,
+                  "start_offset": 722,
+                  "end_offset": 771,
+                  "quote": "the Petitioner had indicated that he was married."
+                },
+                {
+                  "paragraph_number": 3,
+                  "start_offset": 2164,
+                  "end_offset": 2312,
+                  "quote": "He explains that his use of the term \"wife\" for the mother of his child reflected local usage for cohabiting partners rather than a formal marriage."
+                },
+                {
+                  "paragraph_number": 3,
+                  "start_offset": 2379,
+                  "end_offset": 2516,
+                  "quote": "The letter stated that, because there was no amendment on his birth certificate, his civil status had not changed from single to married."
+                },
+                {
+                  "paragraph_number": 3,
+                  "start_offset": 2556,
+                  "end_offset": 2700,
+                  "quote": "the New York Family Court found him unmarried when the initial order was entered and that he remained unmarried until the time of the amendment."
+                }
+              ]
+            }
+          },
+          "marital_status_requirement_satisfied": {
+            "evidence_status": "unresolved"
+          },
+          "petitioner_physically_present_at_filing": {
+            "evidence_status": "unresolved",
+            "source_evidence": {
+              "evidence_status": "unresolved",
+              "assessment_reason": "The earlier entry and interview do not establish presence on the filing date.",
+              "narrative_passages": [
+                {
+                  "paragraph_number": 1,
+                  "start_offset": 616,
+                  "end_offset": 720,
+                  "quote": "during a credible fear interview conducted after the Petitioner's attempted entry into the United States"
+                }
+              ]
+            }
+          },
+          "petitioner_physically_present_at_adjudication": {
+            "evidence_status": "unresolved",
+            "source_evidence": {
+              "evidence_status": "unresolved",
+              "assessment_reason": "The earlier entry and interview do not establish presence at adjudication.",
+              "narrative_passages": [
+                {
+                  "paragraph_number": 1,
+                  "start_offset": 616,
+                  "end_offset": 720,
+                  "quote": "during a credible fear interview conducted after the Petitioner's attempted entry into the United States"
+                }
+              ]
+            }
+          },
+          "physical_presence_requirement_satisfied": {
+            "evidence_status": "unresolved"
+          },
+          "court_exercised_state_juvenile_authority": {
+            "evidence_status": "unresolved",
+            "source_evidence": {
+              "evidence_status": "unresolved",
+              "assessment_reason": "The amended order describes initial jurisdiction before 21 and cites New York authority for abandonment. The narrative does not identify the full state-law basis for the proceeding.",
+              "narrative_passages": [
+                {
+                  "paragraph_number": 2,
+                  "start_offset": 1231,
+                  "end_offset": 1377,
+                  "quote": "According to that order, although it was signed in 2023, the court had taken initial jurisdiction over the Petitioner's case when he was under 21."
+                },
+                {
+                  "paragraph_number": 2,
+                  "start_offset": 1378,
+                  "end_offset": 1584,
+                  "quote": "The amended order states that the Petitioner's parents abandoned him, cites New York legal authorities in support of that finding, and says that reunification with his parents is not viable for that reason."
+                }
+              ]
+            }
+          },
+          "order_was_duly_issued_by_authorized_court": {
+            "evidence_status": "supported",
+            "source_evidence": {
+              "evidence_status": "supported",
+              "assessment_reason": "The narrative describes a signed New York Family Court amended order. The specific court-authority question is tracked separately.",
+              "narrative_passages": [
+                {
+                  "paragraph_number": 2,
+                  "start_offset": 1045,
+                  "end_offset": 1159,
+                  "quote": "On appeal, the Petitioner submitted a nunc pro tunc amended special juvenile order from the New York Family Court."
+                },
+                {
+                  "paragraph_number": 2,
+                  "start_offset": 1231,
+                  "end_offset": 1377,
+                  "quote": "According to that order, although it was signed in 2023, the court had taken initial jurisdiction over the Petitioner's case when he was under 21."
+                }
+              ]
+            }
+          },
+          "juvenile_court_order_submitted": {
+            "evidence_status": "supported",
+            "source_evidence": {
+              "evidence_status": "supported",
+              "assessment_reason": "The petitioner submitted the amended order on appeal.",
+              "narrative_passages": [
+                {
+                  "paragraph_number": 2,
+                  "start_offset": 1045,
+                  "end_offset": 1159,
+                  "quote": "On appeal, the Petitioner submitted a nunc pro tunc amended special juvenile order from the New York Family Court."
+                }
+              ]
+            }
+          },
+          "court_authority_requirement_satisfied": {
+            "evidence_status": "unresolved"
+          },
+          "court_declared_dependency_under_state_law": {
+            "evidence_status": "unresolved",
+            "source_evidence": {
+              "evidence_status": "unresolved",
+              "assessment_reason": "The narrative describes abandonment and return findings. It does not identify a court dependency declaration.",
+              "narrative_passages": []
+            }
+          },
+          "court_ordered_qualifying_custody_under_state_law": {
+            "evidence_status": "unresolved",
+            "source_evidence": {
+              "evidence_status": "unresolved",
+              "assessment_reason": "The narrative does not identify a custodial placement or qualifying custodian.",
+              "narrative_passages": []
+            }
+          },
+          "dependency_or_placement_requirement_satisfied": {
+            "evidence_status": "unresolved"
+          },
+          "court_found_reunification_with_parent_not_viable": {
+            "evidence_status": "supported",
+            "source_evidence": {
+              "evidence_status": "supported",
+              "assessment_reason": "The amended order expressly says reunification with his parents is not viable.",
+              "narrative_passages": [
+                {
+                  "paragraph_number": 2,
+                  "start_offset": 1378,
+                  "end_offset": 1584,
+                  "quote": "The amended order states that the Petitioner's parents abandoned him, cites New York legal authorities in support of that finding, and says that reunification with his parents is not viable for that reason."
+                }
+              ]
+            }
+          },
+          "nonviability_based_on_named_state_mistreatment": {
+            "evidence_status": "supported",
+            "source_evidence": {
+              "evidence_status": "supported",
+              "assessment_reason": "The order cites New York legal authorities and gives abandonment as the ground.",
+              "narrative_passages": [
+                {
+                  "paragraph_number": 2,
+                  "start_offset": 1378,
+                  "end_offset": 1584,
+                  "quote": "The amended order states that the Petitioner's parents abandoned him, cites New York legal authorities in support of that finding, and says that reunification with his parents is not viable for that reason."
+                }
+              ]
+            }
+          },
+          "nonviability_based_on_other_state_ground": {
+            "evidence_status": "unresolved"
+          },
+          "legal_similarity_of_other_state_ground_documented": {
+            "evidence_status": "unresolved"
+          },
+          "nonreunification_requirement_satisfied": {
+            "evidence_status": "supported"
+          },
+          "authorized_decision_found_return_not_in_best_interest": {
+            "evidence_status": "supported",
+            "source_evidence": {
+              "evidence_status": "supported",
+              "assessment_reason": "The Family Court made a return finding in its amended order. The general court-authority requirement is a separate element.",
+              "narrative_passages": [
+                {
+                  "paragraph_number": 2,
+                  "start_offset": 1724,
+                  "end_offset": 1929,
+                  "quote": "The order also states that return to El Salvador is not in the Petitioner's best interest because his parents are not a viable resource there and he has no other person there able to provide for his needs."
+                }
+              ]
+            }
+          },
+          "destination_is_relevant_nationality_or_habitual_residence": {
+            "evidence_status": "unresolved",
+            "source_evidence": {
+              "evidence_status": "unresolved",
+              "assessment_reason": "The narrative associates the petitioner and his family with El Salvador. It leaves the legal nationality or last-habitual-residence connection unstated.",
+              "narrative_passages": [
+                {
+                  "paragraph_number": 2,
+                  "start_offset": 1724,
+                  "end_offset": 1929,
+                  "quote": "The order also states that return to El Salvador is not in the Petitioner's best interest because his parents are not a viable resource there and he has no other person there able to provide for his needs."
+                },
+                {
+                  "paragraph_number": 3,
+                  "start_offset": 2019,
+                  "end_offset": 2090,
+                  "quote": "He states that he had a partner in El Salvador with whom he had a child"
+                }
+              ]
+            }
+          },
+          "best_interest_requirement_satisfied": {
+            "evidence_status": "unresolved"
+          },
+          "primary_protective_purpose_established": {
+            "evidence_status": "unresolved",
+            "source_evidence": {
+              "evidence_status": "unresolved",
+              "assessment_reason": "The order records abandonment and lack of care. The purpose of seeking the order requires assessment on that evidence.",
+              "narrative_passages": [
+                {
+                  "paragraph_number": 2,
+                  "start_offset": 1378,
+                  "end_offset": 1584,
+                  "quote": "The amended order states that the Petitioner's parents abandoned him, cites New York legal authorities in support of that finding, and says that reunification with his parents is not viable for that reason."
+                },
+                {
+                  "paragraph_number": 2,
+                  "start_offset": 1619,
+                  "end_offset": 1723,
+                  "quote": "the Petitioner's biological parents have not had contact with him and have not provided care or support."
+                }
+              ]
+            }
+          },
+          "dependency_or_placement_factual_basis_documented": {
+            "evidence_status": "unresolved",
+            "source_evidence": {
+              "evidence_status": "unresolved",
+              "assessment_reason": "The narrative does not identify a dependency or placement finding whose factual basis can be assessed.",
+              "narrative_passages": []
+            }
+          },
+          "nonreunification_factual_basis_documented": {
+            "evidence_status": "supported",
+            "source_evidence": {
+              "evidence_status": "supported",
+              "assessment_reason": "The order records lack of contact, care, and support as a basis for its finding.",
+              "narrative_passages": [
+                {
+                  "paragraph_number": 2,
+                  "start_offset": 1619,
+                  "end_offset": 1723,
+                  "quote": "the Petitioner's biological parents have not had contact with him and have not provided care or support."
+                }
+              ]
+            }
+          },
+          "best_interest_factual_basis_documented": {
+            "evidence_status": "supported",
+            "source_evidence": {
+              "evidence_status": "supported",
+              "assessment_reason": "The order gives the lack of a viable caregiver in El Salvador as its basis.",
+              "narrative_passages": [
+                {
+                  "paragraph_number": 2,
+                  "start_offset": 1724,
+                  "end_offset": 1929,
+                  "quote": "The order also states that return to El Salvador is not in the Petitioner's best interest because his parents are not a viable resource there and he has no other person there able to provide for his needs."
+                }
+              ]
+            }
+          },
+          "court_granted_or_recognized_protective_relief": {
+            "evidence_status": "unresolved",
+            "source_evidence": {
+              "evidence_status": "unresolved",
+              "assessment_reason": "The decision about returning to El Salvador describes a need for care. The narrative does not name the court-ordered relief or placement.",
+              "narrative_passages": [
+                {
+                  "paragraph_number": 2,
+                  "start_offset": 1724,
+                  "end_offset": 1929,
+                  "quote": "The order also states that return to El Salvador is not in the Petitioner's best interest because his parents are not a viable resource there and he has no other person there able to provide for his needs."
+                }
+              ]
+            }
+          },
+          "record_supports_exercising_uscis_consent": {
+            "evidence_status": "unresolved",
+            "source_evidence": {
+              "evidence_status": "unresolved",
+              "assessment_reason": "The amendment addresses factual and state-law objections. Assess the protective purpose and relief from the evidence before making a consent finding.",
+              "narrative_passages": [
+                {
+                  "paragraph_number": 2,
+                  "start_offset": 1378,
+                  "end_offset": 1584,
+                  "quote": "The amended order states that the Petitioner's parents abandoned him, cites New York legal authorities in support of that finding, and says that reunification with his parents is not viable for that reason."
+                },
+                {
+                  "paragraph_number": 2,
+                  "start_offset": 1619,
+                  "end_offset": 1723,
+                  "quote": "the Petitioner's biological parents have not had contact with him and have not provided care or support."
+                },
+                {
+                  "paragraph_number": 2,
+                  "start_offset": 1724,
+                  "end_offset": 1929,
+                  "quote": "The order also states that return to El Salvador is not in the Petitioner's best interest because his parents are not a viable resource there and he has no other person there able to provide for his needs."
+                }
+              ]
+            }
+          },
+          "uscis_consent_requirements_satisfied": {
+            "evidence_status": "unresolved"
+          },
+          "petitioner_in_federal_hhs_custody_when_order_obtained": {
+            "evidence_status": "unresolved",
+            "source_evidence": {
+              "evidence_status": "unresolved",
+              "assessment_reason": "The narrative gives entry and interview history. It leaves federal HHS custody at the time of either order unspecified.",
+              "narrative_passages": []
+            }
+          },
+          "order_changed_federal_hhs_custody_or_placement": {
+            "evidence_status": "unresolved"
+          },
+          "specific_federal_hhs_consent_documented": {
+            "evidence_status": "unresolved"
+          },
+          "federal_hhs_documentation_trigger_established": {
+            "evidence_status": "unresolved"
+          },
+          "federal_hhs_condition_resolved": {
+            "evidence_status": "unresolved"
+          },
+          "qualifying_juvenile_order_requirement_satisfied": {
+            "evidence_status": "unresolved"
+          },
+          "sij_eligibility_supported_on_record": {
+            "evidence_status": "unresolved"
+          },
+          "merits_appeal_of_sij_denial": {
+            "evidence_status": "supported",
+            "source_evidence": {
+              "evidence_status": "supported",
+              "assessment_reason": "The procedural narrative identifies the appeal from the denial of the reopened SIJ petition.",
+              "narrative_passages": [
+                {
+                  "paragraph_number": 1,
+                  "start_offset": 896,
+                  "end_offset": 1043,
+                  "quote": "The Director later reopened the case on other grounds, requested evidence, and denied the reopened petition. The matter was then brought on appeal."
+                }
+              ]
+            }
+          },
+          "final_adverse_ground_for_appeal_established": {
+            "evidence_status": "unresolved",
+            "source_evidence": {
+              "evidence_status": "unresolved",
+              "assessment_reason": "The prior denial records the Director's conclusion. The prospective appeal disposition requires weighing the record with the amended order.",
+              "narrative_passages": [
+                {
+                  "paragraph_number": 1,
+                  "start_offset": 896,
+                  "end_offset": 1004,
+                  "quote": "The Director later reopened the case on other grounds, requested evidence, and denied the reopened petition."
+                },
+                {
+                  "paragraph_number": 2,
+                  "start_offset": 1378,
+                  "end_offset": 1584,
+                  "quote": "The amended order states that the Petitioner's parents abandoned him, cites New York legal authorities in support of that finding, and says that reunification with his parents is not viable for that reason."
+                }
+              ]
+            }
+          },
+          "further_adjudication_ground_for_appeal_established": {
+            "evidence_status": "unresolved"
+          },
+          "favorable_sij_appeal_disposition_supported": {
+            "evidence_status": "unresolved"
+          },
+          "dismissal_of_sij_appeal_supported": {
+            "evidence_status": "unresolved"
+          },
+          "remand_of_sij_appeal_supported": {
+            "evidence_status": "unresolved"
+          }
+        }
+      }
+    },
+    "DEC202024_01C6101": {
+      "narrative": "The petitioner seeks Special Immigrant Juvenile classification through a Form I-360 petition. After the National Benefits Center director denied the petition on the ground that the record did not show a juvenile court order containing the required findings, the matter was appealed to the Administrative Appeals Office. According to Family Court materials in the record, the City Law Department filed a petition in October 2023 recommending that the petitioner be committed to the Department of Human Services under an order of protective custody. In 2023, when the petitioner was 15 years old, the Family Court issued an order finding her dependent on the court under 42 Pa.C.S. § 6302 and committing her to the custody of the Department of Human Services. That order stated that reunification with her parents was not viable because of abandonment under 23 Pa.C.S. § 5402, that her parents resided in Guatemala and were unwilling to allow her to return to their home, and that it was not in her best interest to return to Guatemala because there was no safe and appropriate home for her there. Before denying the petition, the director issued a request for evidence stating that the Family Court order as submitted was not sufficient and requesting evidence that the order had been signed by a judge. The director acknowledged that the 2023 order was signed but found it unclear whether the signer was authorized to sign such state court orders. In response, the petitioner submitted a 2024 amended Family Court order. The amended order stated that the 2023 order was to be amended to include Judge C-R-M-'s full title under the existing signature and signature line. The amended order reiterated the original SIJ findings. It was not issued nunc pro tunc. The director denied the petition, concluding that the petitioner had not demonstrated eligibility for Special Immigrant Juvenile classification at the time of petition filing in February 2024. On appeal, the petitioner argues that this amended order established that the 2023 order had been signed by a judge, that both orders were signed by Judge C-R-M- and that Judge C-R-M- was authorized to sign them, and that the 2023 order already contained the required juvenile-court findings.",
+      "question": "What is the disposition of this appeal: Accepted, Dismissed, or Remanded?",
+      "content_hash": "3a13df8f0d18bc1f5258dbd61f9eebecfa07552708874f238147e012bd6455da",
+      "prolog_reference": {
+        "historical_appeal_disposition": "Accepted",
+        "prolog_appeal_result": "abstain",
+        "elements": {
+          "prescribed_sij_petition_filed": {
+            "evidence_status": "supported",
+            "source_evidence": {
+              "evidence_status": "supported",
+              "assessment_reason": "The narrative now identifies the prescribed petition form and the filing month.",
+              "narrative_passages": [
+                {
+                  "paragraph_number": 1,
+                  "start_offset": 0,
+                  "end_offset": 93,
+                  "quote": "The petitioner seeks Special Immigrant Juvenile classification through a Form I-360 petition."
+                },
+                {
+                  "paragraph_number": 1,
+                  "start_offset": 1903,
+                  "end_offset": 1951,
+                  "quote": "at the time of petition filing in February 2024."
+                }
+              ]
+            }
+          },
+          "qualifying_order_effective_start_by_filing": {
+            "evidence_status": "unresolved",
+            "source_evidence": {
+              "evidence_status": "unresolved",
+              "assessment_reason": "The supplied dates do not establish the legal effective start of the qualifying order relative to filing. The issuance and amendment information leaves at least one required date unknown.",
+              "narrative_passages": [
+                {
+                  "paragraph_number": 1,
+                  "start_offset": 1903,
+                  "end_offset": 1951,
+                  "quote": "at the time of petition filing in February 2024."
+                },
+                {
+                  "paragraph_number": 1,
+                  "start_offset": 548,
+                  "end_offset": 627,
+                  "quote": "In 2023, when the petitioner was 15 years old, the Family Court issued an order"
+                },
+                {
+                  "paragraph_number": 1,
+                  "start_offset": 1448,
+                  "end_offset": 1520,
+                  "quote": "In response, the petitioner submitted a 2024 amended Family Court order."
+                },
+                {
+                  "paragraph_number": 1,
+                  "start_offset": 1726,
+                  "end_offset": 1758,
+                  "quote": "It was not issued nunc pro tunc."
+                }
+              ]
+            }
+          },
+          "order_had_not_terminated_at_filing": {
+            "evidence_status": "unresolved",
+            "source_evidence": {
+              "evidence_status": "unresolved",
+              "assessment_reason": "The 2023 order and later amendment identify the original order. The narrative does not explicitly establish whether the qualifying order was in force at filing.",
+              "narrative_passages": [
+                {
+                  "paragraph_number": 1,
+                  "start_offset": 595,
+                  "end_offset": 757,
+                  "quote": "the Family Court issued an order finding her dependent on the court under 42 Pa.C.S. § 6302 and committing her to the custody of the Department of Human Services."
+                },
+                {
+                  "paragraph_number": 1,
+                  "start_offset": 1521,
+                  "end_offset": 1669,
+                  "quote": "The amended order stated that the 2023 order was to be amended to include Judge C-R-M-'s full title under the existing signature and signature line."
+                },
+                {
+                  "paragraph_number": 1,
+                  "start_offset": 1903,
+                  "end_offset": 1951,
+                  "quote": "at the time of petition filing in February 2024."
+                }
+              ]
+            }
+          },
+          "qualifying_order_in_effect_at_filing": {
+            "evidence_status": "unresolved"
+          },
+          "order_continued_through_adjudication": {
+            "evidence_status": "unresolved",
+            "source_evidence": {
+              "evidence_status": "unresolved",
+              "assessment_reason": "The narrative identifies the orders but leaves their continued legal effect through adjudication unestablished.",
+              "narrative_passages": [
+                {
+                  "paragraph_number": 1,
+                  "start_offset": 595,
+                  "end_offset": 757,
+                  "quote": "the Family Court issued an order finding her dependent on the court under 42 Pa.C.S. § 6302 and committing her to the custody of the Department of Human Services."
+                },
+                {
+                  "paragraph_number": 1,
+                  "start_offset": 1521,
+                  "end_offset": 1669,
+                  "quote": "The amended order stated that the 2023 order was to be amended to include Judge C-R-M-'s full title under the existing signature and signature line."
+                }
+              ]
+            }
+          },
+          "juvenile_jurisdiction_terminated_solely_due_to_age": {
+            "evidence_status": "unresolved"
+          },
+          "juvenile_jurisdiction_terminated_solely_for_permanency": {
+            "evidence_status": "unresolved"
+          },
+          "permanency_reunified_previously_nonviable_parent": {
+            "evidence_status": "unresolved"
+          },
+          "order_timing_requirement_satisfied": {
+            "evidence_status": "unresolved"
+          },
+          "petitioner_under_twenty_one_at_filing": {
+            "evidence_status": "supported",
+            "source_evidence": {
+              "evidence_status": "supported",
+              "assessment_reason": "The reported age and dates bound the age at filing to 15–17 years.",
+              "narrative_passages": [
+                {
+                  "paragraph_number": 1,
+                  "start_offset": 557,
+                  "end_offset": 593,
+                  "quote": "when the petitioner was 15 years old"
+                },
+                {
+                  "paragraph_number": 1,
+                  "start_offset": 548,
+                  "end_offset": 627,
+                  "quote": "In 2023, when the petitioner was 15 years old, the Family Court issued an order"
+                },
+                {
+                  "paragraph_number": 1,
+                  "start_offset": 1903,
+                  "end_offset": 1951,
+                  "quote": "at the time of petition filing in February 2024."
+                }
+              ]
+            }
+          },
+          "qualifying_documentary_age_evidence_submitted": {
+            "evidence_status": "unresolved",
+            "source_evidence": {
+              "evidence_status": "unresolved",
+              "assessment_reason": "The narrative reports age at the order. It does not identify documentary evidence submitted to establish age.",
+              "narrative_passages": [
+                {
+                  "paragraph_number": 1,
+                  "start_offset": 557,
+                  "end_offset": 593,
+                  "quote": "when the petitioner was 15 years old"
+                }
+              ]
+            }
+          },
+          "age_and_documentation_requirements_satisfied": {
+            "evidence_status": "unresolved"
+          },
+          "petitioner_unmarried_at_filing": {
+            "evidence_status": "unresolved",
+            "source_evidence": {
+              "evidence_status": "unresolved",
+              "assessment_reason": "The narrative leaves marital status at the February 2024 filing unspecified.",
+              "narrative_passages": []
+            }
+          },
+          "petitioner_unmarried_at_adjudication": {
+            "evidence_status": "unresolved",
+            "source_evidence": {
+              "evidence_status": "unresolved",
+              "assessment_reason": "The narrative leaves marital status at adjudication unspecified.",
+              "narrative_passages": []
+            }
+          },
+          "marital_status_requirement_satisfied": {
+            "evidence_status": "unresolved"
+          },
+          "petitioner_physically_present_at_filing": {
+            "evidence_status": "unresolved",
+            "source_evidence": {
+              "evidence_status": "unresolved",
+              "assessment_reason": "Proceedings in a Pennsylvania Family Court do not locate the petitioner at the federal petition filing date.",
+              "narrative_passages": [
+                {
+                  "paragraph_number": 1,
+                  "start_offset": 595,
+                  "end_offset": 757,
+                  "quote": "the Family Court issued an order finding her dependent on the court under 42 Pa.C.S. § 6302 and committing her to the custody of the Department of Human Services."
+                },
+                {
+                  "paragraph_number": 1,
+                  "start_offset": 1903,
+                  "end_offset": 1951,
+                  "quote": "at the time of petition filing in February 2024."
+                }
+              ]
+            }
+          },
+          "petitioner_physically_present_at_adjudication": {
+            "evidence_status": "unresolved",
+            "source_evidence": {
+              "evidence_status": "unresolved",
+              "assessment_reason": "The narrative does not locate the petitioner when the petition was adjudicated.",
+              "narrative_passages": [
+                {
+                  "paragraph_number": 1,
+                  "start_offset": 595,
+                  "end_offset": 757,
+                  "quote": "the Family Court issued an order finding her dependent on the court under 42 Pa.C.S. § 6302 and committing her to the custody of the Department of Human Services."
+                }
+              ]
+            }
+          },
+          "physical_presence_requirement_satisfied": {
+            "evidence_status": "unresolved"
+          },
+          "court_exercised_state_juvenile_authority": {
+            "evidence_status": "supported",
+            "source_evidence": {
+              "evidence_status": "supported",
+              "assessment_reason": "The Family Court is described as issuing a Pennsylvania juvenile dependency and custody decision when the petitioner was 15.",
+              "narrative_passages": [
+                {
+                  "paragraph_number": 1,
+                  "start_offset": 548,
+                  "end_offset": 757,
+                  "quote": "In 2023, when the petitioner was 15 years old, the Family Court issued an order finding her dependent on the court under 42 Pa.C.S. § 6302 and committing her to the custody of the Department of Human Services."
+                }
+              ]
+            }
+          },
+          "order_was_duly_issued_by_authorized_court": {
+            "evidence_status": "unresolved",
+            "source_evidence": {
+              "evidence_status": "unresolved",
+              "assessment_reason": "The amendment identifies the judge by adding her title under the existing signature. The narrative reports the appellant's position and the Director's earlier doubt about authority. Review whether the documents establish authorized original issuance.",
+              "narrative_passages": [
+                {
+                  "paragraph_number": 1,
+                  "start_offset": 1303,
+                  "end_offset": 1447,
+                  "quote": "The director acknowledged that the 2023 order was signed but found it unclear whether the signer was authorized to sign such state court orders."
+                },
+                {
+                  "paragraph_number": 1,
+                  "start_offset": 1521,
+                  "end_offset": 1669,
+                  "quote": "The amended order stated that the 2023 order was to be amended to include Judge C-R-M-'s full title under the existing signature and signature line."
+                }
+              ]
+            }
+          },
+          "juvenile_court_order_submitted": {
+            "evidence_status": "supported",
+            "source_evidence": {
+              "evidence_status": "supported",
+              "assessment_reason": "The submitted 2023 order was discussed in the request for evidence and the petitioner submitted its amendment.",
+              "narrative_passages": [
+                {
+                  "paragraph_number": 1,
+                  "start_offset": 1125,
+                  "end_offset": 1235,
+                  "quote": "the director issued a request for evidence stating that the Family Court order as submitted was not sufficient"
+                },
+                {
+                  "paragraph_number": 1,
+                  "start_offset": 1448,
+                  "end_offset": 1520,
+                  "quote": "In response, the petitioner submitted a 2024 amended Family Court order."
+                }
+              ]
+            }
+          },
+          "court_authority_requirement_satisfied": {
+            "evidence_status": "unresolved"
+          },
+          "court_declared_dependency_under_state_law": {
+            "evidence_status": "supported",
+            "source_evidence": {
+              "evidence_status": "supported",
+              "assessment_reason": "The 2023 Family Court order declared dependency with its state-law citation.",
+              "narrative_passages": [
+                {
+                  "paragraph_number": 1,
+                  "start_offset": 595,
+                  "end_offset": 757,
+                  "quote": "the Family Court issued an order finding her dependent on the court under 42 Pa.C.S. § 6302 and committing her to the custody of the Department of Human Services."
+                }
+              ]
+            }
+          },
+          "court_ordered_qualifying_custody_under_state_law": {
+            "evidence_status": "supported",
+            "source_evidence": {
+              "evidence_status": "supported",
+              "assessment_reason": "The same order committed the petitioner to the Department of Human Services in the state proceedings.",
+              "narrative_passages": [
+                {
+                  "paragraph_number": 1,
+                  "start_offset": 595,
+                  "end_offset": 757,
+                  "quote": "the Family Court issued an order finding her dependent on the court under 42 Pa.C.S. § 6302 and committing her to the custody of the Department of Human Services."
+                },
+                {
+                  "paragraph_number": 1,
+                  "start_offset": 371,
+                  "end_offset": 547,
+                  "quote": "the City Law Department filed a petition in October 2023 recommending that the petitioner be committed to the Department of Human Services under an order of protective custody."
+                }
+              ]
+            }
+          },
+          "dependency_or_placement_requirement_satisfied": {
+            "evidence_status": "supported"
+          },
+          "court_found_reunification_with_parent_not_viable": {
+            "evidence_status": "supported",
+            "source_evidence": {
+              "evidence_status": "supported",
+              "assessment_reason": "The order made an express nonreunification finding concerning her parents.",
+              "narrative_passages": [
+                {
+                  "paragraph_number": 1,
+                  "start_offset": 781,
+                  "end_offset": 873,
+                  "quote": "reunification with her parents was not viable because of abandonment under 23 Pa.C.S. § 5402"
+                }
+              ]
+            }
+          },
+          "nonviability_based_on_named_state_mistreatment": {
+            "evidence_status": "supported",
+            "source_evidence": {
+              "evidence_status": "supported",
+              "assessment_reason": "The finding cites the Pennsylvania provision for abandonment.",
+              "narrative_passages": [
+                {
+                  "paragraph_number": 1,
+                  "start_offset": 781,
+                  "end_offset": 873,
+                  "quote": "reunification with her parents was not viable because of abandonment under 23 Pa.C.S. § 5402"
+                }
+              ]
+            }
+          },
+          "nonviability_based_on_other_state_ground": {
+            "evidence_status": "unresolved"
+          },
+          "legal_similarity_of_other_state_ground_documented": {
+            "evidence_status": "unresolved"
+          },
+          "nonreunification_requirement_satisfied": {
+            "evidence_status": "supported"
+          },
+          "authorized_decision_found_return_not_in_best_interest": {
+            "evidence_status": "supported",
+            "source_evidence": {
+              "evidence_status": "supported",
+              "assessment_reason": "The 2023 Family Court order makes the return finding. The separate judicial authority elements capture the dispute about issuance.",
+              "narrative_passages": [
+                {
+                  "paragraph_number": 1,
+                  "start_offset": 979,
+                  "end_offset": 1095,
+                  "quote": "it was not in her best interest to return to Guatemala because there was no safe and appropriate home for her there."
+                }
+              ]
+            }
+          },
+          "destination_is_relevant_nationality_or_habitual_residence": {
+            "evidence_status": "unresolved",
+            "source_evidence": {
+              "evidence_status": "unresolved",
+              "assessment_reason": "The parents lived in Guatemala and had a home there. Assess whether that evidence establishes the relevant nationality or last habitual residence.",
+              "narrative_passages": [
+                {
+                  "paragraph_number": 1,
+                  "start_offset": 880,
+                  "end_offset": 968,
+                  "quote": "her parents resided in Guatemala and were unwilling to allow her to return to their home"
+                },
+                {
+                  "paragraph_number": 1,
+                  "start_offset": 979,
+                  "end_offset": 1095,
+                  "quote": "it was not in her best interest to return to Guatemala because there was no safe and appropriate home for her there."
+                }
+              ]
+            }
+          },
+          "best_interest_requirement_satisfied": {
+            "evidence_status": "unresolved"
+          },
+          "primary_protective_purpose_established": {
+            "evidence_status": "unresolved",
+            "source_evidence": {
+              "evidence_status": "unresolved",
+              "assessment_reason": "The city initiated protective proceedings and asked for placement. The grounds support a protective purpose whose strength still needs assessment.",
+              "narrative_passages": [
+                {
+                  "paragraph_number": 1,
+                  "start_offset": 371,
+                  "end_offset": 547,
+                  "quote": "the City Law Department filed a petition in October 2023 recommending that the petitioner be committed to the Department of Human Services under an order of protective custody."
+                },
+                {
+                  "paragraph_number": 1,
+                  "start_offset": 880,
+                  "end_offset": 968,
+                  "quote": "her parents resided in Guatemala and were unwilling to allow her to return to their home"
+                }
+              ]
+            }
+          },
+          "dependency_or_placement_factual_basis_documented": {
+            "evidence_status": "supported",
+            "source_evidence": {
+              "evidence_status": "supported",
+              "assessment_reason": "The narrative describes the protective-custody proceeding, the proposed caregiver, the commitment, and the lack of safe parental care.",
+              "narrative_passages": [
+                {
+                  "paragraph_number": 1,
+                  "start_offset": 371,
+                  "end_offset": 547,
+                  "quote": "the City Law Department filed a petition in October 2023 recommending that the petitioner be committed to the Department of Human Services under an order of protective custody."
+                },
+                {
+                  "paragraph_number": 1,
+                  "start_offset": 595,
+                  "end_offset": 757,
+                  "quote": "the Family Court issued an order finding her dependent on the court under 42 Pa.C.S. § 6302 and committing her to the custody of the Department of Human Services."
+                },
+                {
+                  "paragraph_number": 1,
+                  "start_offset": 880,
+                  "end_offset": 968,
+                  "quote": "her parents resided in Guatemala and were unwilling to allow her to return to their home"
+                },
+                {
+                  "paragraph_number": 1,
+                  "start_offset": 979,
+                  "end_offset": 1095,
+                  "quote": "it was not in her best interest to return to Guatemala because there was no safe and appropriate home for her there."
+                }
+              ]
+            }
+          },
+          "nonreunification_factual_basis_documented": {
+            "evidence_status": "supported",
+            "source_evidence": {
+              "evidence_status": "supported",
+              "assessment_reason": "The narrative records that the parents would not allow her to return home.",
+              "narrative_passages": [
+                {
+                  "paragraph_number": 1,
+                  "start_offset": 880,
+                  "end_offset": 968,
+                  "quote": "her parents resided in Guatemala and were unwilling to allow her to return to their home"
+                }
+              ]
+            }
+          },
+          "best_interest_factual_basis_documented": {
+            "evidence_status": "supported",
+            "source_evidence": {
+              "evidence_status": "supported",
+              "assessment_reason": "The order identifies the absence of a safe and appropriate home as its basis for the return finding.",
+              "narrative_passages": [
+                {
+                  "paragraph_number": 1,
+                  "start_offset": 979,
+                  "end_offset": 1095,
+                  "quote": "it was not in her best interest to return to Guatemala because there was no safe and appropriate home for her there."
+                }
+              ]
+            }
+          },
+          "court_granted_or_recognized_protective_relief": {
+            "evidence_status": "supported",
+            "source_evidence": {
+              "evidence_status": "supported",
+              "assessment_reason": "The custody disposition supplied protective relief by committing the petitioner to the department.",
+              "narrative_passages": [
+                {
+                  "paragraph_number": 1,
+                  "start_offset": 371,
+                  "end_offset": 547,
+                  "quote": "the City Law Department filed a petition in October 2023 recommending that the petitioner be committed to the Department of Human Services under an order of protective custody."
+                },
+                {
+                  "paragraph_number": 1,
+                  "start_offset": 595,
+                  "end_offset": 757,
+                  "quote": "the Family Court issued an order finding her dependent on the court under 42 Pa.C.S. § 6302 and committing her to the custody of the Department of Human Services."
+                }
+              ]
+            }
+          },
+          "record_supports_exercising_uscis_consent": {
+            "evidence_status": "unresolved",
+            "source_evidence": {
+              "evidence_status": "unresolved",
+              "assessment_reason": "The protective findings and custody are described. The record still needs assessment of protective purpose and any material conflict.",
+              "narrative_passages": [
+                {
+                  "paragraph_number": 1,
+                  "start_offset": 371,
+                  "end_offset": 547,
+                  "quote": "the City Law Department filed a petition in October 2023 recommending that the petitioner be committed to the Department of Human Services under an order of protective custody."
+                },
+                {
+                  "paragraph_number": 1,
+                  "start_offset": 1303,
+                  "end_offset": 1447,
+                  "quote": "The director acknowledged that the 2023 order was signed but found it unclear whether the signer was authorized to sign such state court orders."
+                },
+                {
+                  "paragraph_number": 1,
+                  "start_offset": 1521,
+                  "end_offset": 1669,
+                  "quote": "The amended order stated that the 2023 order was to be amended to include Judge C-R-M-'s full title under the existing signature and signature line."
+                }
+              ]
+            }
+          },
+          "uscis_consent_requirements_satisfied": {
+            "evidence_status": "unresolved"
+          },
+          "petitioner_in_federal_hhs_custody_when_order_obtained": {
+            "evidence_status": "unresolved",
+            "source_evidence": {
+              "evidence_status": "unresolved",
+              "assessment_reason": "The custody named in the narrative is local. Earlier federal HHS custody at the time of an order is unspecified.",
+              "narrative_passages": [
+                {
+                  "paragraph_number": 1,
+                  "start_offset": 595,
+                  "end_offset": 757,
+                  "quote": "the Family Court issued an order finding her dependent on the court under 42 Pa.C.S. § 6302 and committing her to the custody of the Department of Human Services."
+                }
+              ]
+            }
+          },
+          "order_changed_federal_hhs_custody_or_placement": {
+            "evidence_status": "unresolved",
+            "source_evidence": {
+              "evidence_status": "unresolved",
+              "assessment_reason": "The commitment is recorded. The narrative does not show whether the order affected a federal HHS placement.",
+              "narrative_passages": [
+                {
+                  "paragraph_number": 1,
+                  "start_offset": 595,
+                  "end_offset": 757,
+                  "quote": "the Family Court issued an order finding her dependent on the court under 42 Pa.C.S. § 6302 and committing her to the custody of the Department of Human Services."
+                }
+              ]
+            }
+          },
+          "specific_federal_hhs_consent_documented": {
+            "evidence_status": "unresolved"
+          },
+          "federal_hhs_documentation_trigger_established": {
+            "evidence_status": "unresolved"
+          },
+          "federal_hhs_condition_resolved": {
+            "evidence_status": "unresolved"
+          },
+          "qualifying_juvenile_order_requirement_satisfied": {
+            "evidence_status": "unresolved"
+          },
+          "sij_eligibility_supported_on_record": {
+            "evidence_status": "unresolved"
+          },
+          "merits_appeal_of_sij_denial": {
+            "evidence_status": "supported",
+            "source_evidence": {
+              "evidence_status": "supported",
+              "assessment_reason": "The narrative identifies a substantive appeal to the AAO from the SIJ petition denial.",
+              "narrative_passages": [
+                {
+                  "paragraph_number": 1,
+                  "start_offset": 94,
+                  "end_offset": 319,
+                  "quote": "After the National Benefits Center director denied the petition on the ground that the record did not show a juvenile court order containing the required findings, the matter was appealed to the Administrative Appeals Office."
+                }
+              ]
+            }
+          },
+          "final_adverse_ground_for_appeal_established": {
+            "evidence_status": "unresolved",
+            "source_evidence": {
+              "evidence_status": "unresolved",
+              "assessment_reason": "The Director's denial precedes the appeal. The adjudicator would have to evaluate the evidence about the existing signature and the other required findings.",
+              "narrative_passages": [
+                {
+                  "paragraph_number": 1,
+                  "start_offset": 1303,
+                  "end_offset": 1447,
+                  "quote": "The director acknowledged that the 2023 order was signed but found it unclear whether the signer was authorized to sign such state court orders."
+                },
+                {
+                  "paragraph_number": 1,
+                  "start_offset": 1521,
+                  "end_offset": 1669,
+                  "quote": "The amended order stated that the 2023 order was to be amended to include Judge C-R-M-'s full title under the existing signature and signature line."
+                }
+              ]
+            }
+          },
+          "further_adjudication_ground_for_appeal_established": {
+            "evidence_status": "unresolved"
+          },
+          "favorable_sij_appeal_disposition_supported": {
+            "evidence_status": "unresolved"
+          },
+          "dismissal_of_sij_appeal_supported": {
+            "evidence_status": "unresolved"
+          },
+          "remand_of_sij_appeal_supported": {
+            "evidence_status": "unresolved"
+          }
+        }
+      }
+    }
+  }
+}

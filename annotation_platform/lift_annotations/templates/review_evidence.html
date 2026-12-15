@@ -1,0 +1,27 @@
+<details id="evidence-results" class="code-panel evidence-results" hidden>
+  <summary>Evidence scores</summary>
+  <div class="evidence-results-body">
+    <h3 id="evidence-target"></h3>
+    <p id="evidence-query"></p>
+    <p id="evidence-status" class="subtle" role="status"></p>
+    <div id="evidence-matches" hidden>
+      <div class="evidence-sort">
+        <label for="evidence-sort">Sort by</label>
+        <select class="select" id="evidence-sort">
+          <option value="support">Support</option>
+          <option value="contradiction">Contradiction</option>
+          <option value="document">Document order</option>
+        </select>
+      </div>
+      <div class="table-container evidence-table" tabindex="0" role="region" aria-label="Scored passages">
+        <table class="table">
+          <thead>
+            <tr><th scope="col">Passage</th><th scope="col">Support</th>
+              <th scope="col">Contradiction</th><th scope="col">Neutral</th></tr>
+          </thead>
+          <tbody id="evidence-rows"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</details>

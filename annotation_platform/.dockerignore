@@ -1,6 +1,7 @@
 **
 !Dockerfile
 !requirements.txt
+!requirements-evidence.txt
 !package.json
 !package-lock.json
 !vite.config.js
@@ -13,6 +14,11 @@
 !alembic.ini
 !configuration/
 !configuration/admin_editor.json
+!instance/
+!instance/evidence_model/
+!instance/evidence_model/checkpoint.json
+!instance/evidence_model/model.int8.onnx
+!instance/evidence_model/tokenizer.json
 lift_annotations/**/__pycache__/
 lift_annotations/**/*.pyc
 lift_annotations/static/dist/

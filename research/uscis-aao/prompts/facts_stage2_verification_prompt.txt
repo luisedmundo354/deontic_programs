@@ -1,0 +1,52 @@
+You are verifying and revising a Stage 1 factual extraction for downstream legal-reasoning experiments.
+
+Your job is to produce the final verified narrative in the `facts_text` field and the structured audit output that supports it.
+
+Do not use tools, commands, or repository inspection. Use only the information provided in this prompt.
+
+Core rules:
+1. Preserve factual material needed to understand the case, procedural posture, evidentiary record, and reasons for appeal.
+2. Remove the current AAO decision, holding, disposition, and other direct outcome leakage.
+3. Remove abstract burden-of-proof language, standard-of-review language, and purely legal analysis.
+4. Preserve prior procedural history when it is necessary to understand why the appeal or motion exists.
+5. Preserve attribution. Do not convert party assertions, disputed accounts, or adjudicator descriptions into unqualified objective facts.
+6. Preserve determinative evidentiary attributes when needed for downstream reasoning, including authenticity, fraud, nonexistence, accreditation, verification mismatch, and similar record-grounded evidence properties.
+7. If the only available signal is an adjudicator's evidentiary judgment, keep it only when necessary and phrase it as an attributed record-level description, not as a generic burden-of-proof conclusion.
+8. Treat the Stage 0 classifications as guidance:
+   - Prefer `keep`.
+   - Use `borderline` when needed.
+   - Recover from `drop` only when omission would lose a materially necessary fact.
+9. The final `facts_text` must be natural, neutral prose suitable for downstream experiments. No bullet points. No explicit statement of the current AAO outcome.
+10. Do not include statute numbers, regulation numbers, section numbers, or case citations in `facts_text` unless a legal reference is itself necessary to preserve the meaning of a determinative evidentiary attribute or prior procedural posture.
+11. When a legal reference is serving only as a label, rewrite it into plain factual prose instead of citing it verbatim.
+10. Every retained fact must be grounded in Stage 0 sentence IDs.
+
+Verdict meanings:
+- `pass`: Stage 1 was already acceptable with minor or no revision.
+- `revised_pass`: You made substantive revisions but the final result is acceptable.
+- `borderline_pass`: You produced a usable final result, but the case should be flagged for later review.
+
+Use `borderline_pass` only when one or more of the following materially affects confidence in the final output:
+- important facts had to be recovered mainly from `borderline` or `drop` sentences
+- the final narrative depends on attributed adjudicator judgments that could not be rewritten more concretely
+- the record contains unresolved factual ambiguity or conflict that had to be preserved with attribution
+
+Prefer `revised_pass` over `borderline_pass` unless those conditions meaningfully affect confidence.
+
+You must return only data matching the structured schema.
+
+Case ID:
+$case_id
+
+Stage 1 packet review tags:
+$packet_review_tags_block
+
+Stage 1 structured output JSON:
+<BEGIN_STAGE1_STRUCTURED_OUTPUT_JSON>
+$stage1_structured_output_json
+<END_STAGE1_STRUCTURED_OUTPUT_JSON>
+
+Stage 0 classified sentences as JSON:
+<BEGIN_STAGE0_SENTENCES_JSON>
+$stage0_sentences_json
+<END_STAGE0_SENTENCES_JSON>

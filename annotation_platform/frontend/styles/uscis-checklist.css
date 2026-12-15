@@ -1,0 +1,144 @@
+.checklist-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: var(--space-4);
+  align-items: start;
+  margin-top: var(--space-3);
+}
+
+.checklist-source {
+  position: sticky;
+  top: var(--space-4);
+}
+
+.checklist-narrative {
+  display: block;
+  width: 100%;
+  height: min(58vh, 36rem);
+  min-height: 15rem;
+  resize: vertical;
+  font: inherit;
+  line-height: 1.65;
+}
+
+.checklist-group,
+.checklist-conclusion,
+.checklist-element + .checklist-element {
+  border-top: 1px solid var(--border);
+}
+
+.checklist-group > summary,
+.checklist-conclusion > summary {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-block: var(--space-3);
+}
+
+.checklist-group > summary::before,
+.checklist-conclusion > summary::before {
+  content: '▸';
+  font-size: .75rem;
+}
+
+.checklist-group[open] > summary::before,
+.checklist-conclusion[open] > summary::before {
+  content: '▾';
+}
+
+.checklist-group > summary > span:first-child,
+.checklist-conclusion > summary > span:first-child {
+  flex: 1;
+}
+
+.checklist-group > summary > small {
+  white-space: nowrap;
+}
+
+.checklist-element {
+  padding: var(--space-3) 0 var(--space-4) var(--space-3);
+  scroll-margin-block: var(--space-4);
+}
+
+.checklist-citations {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.checklist-checkbox {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 36px;
+}
+
+.checklist-choices {
+  margin-bottom: var(--space-2);
+}
+
+.checklist-passages {
+  padding-inline-start: 0;
+  list-style: none;
+}
+
+.checklist-passages li {
+  gap: var(--space-2);
+  padding-block: var(--space-1);
+  border-bottom: 1px solid var(--border);
+}
+
+.checklist-quote {
+  flex: 1 1 180px;
+  justify-content: start;
+  min-width: 0;
+  text-align: start;
+  overflow-wrap: anywhere;
+}
+
+.checklist-routes {
+  padding-inline-start: var(--space-4);
+  list-style: none;
+}
+
+.checklist-routes li {
+  margin-block: var(--space-2);
+}
+
+.checklist-status {
+  white-space: nowrap;
+}
+
+.checklist-status[data-checklist-status="supported"] {
+  border-color: #a7c7b2;
+  color: #22543a;
+}
+
+.checklist-status[data-checklist-status="contradicted"] {
+  border-color: #d8b0b0;
+  color: #832b2b;
+}
+
+.checklist-save-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  padding: var(--space-3);
+  border: 1px solid var(--border);
+  background: var(--background);
+}
+
+@media (max-width: 900px) {
+  .checklist-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .checklist-source {
+    position: static;
+  }
+
+  .checklist-narrative {
+    height: 15rem;
+  }
+}

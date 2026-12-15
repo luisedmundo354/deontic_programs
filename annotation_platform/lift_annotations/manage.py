@@ -76,6 +76,8 @@ def register_commands(app):
     from .case_import import import_verified_cases_command
     from .fact_verbalization_pilot import apply_fact_verbalization_pilot_command
     from .preparation.commands import combine_rules_command, import_unit_code_command
+    from .uscis_fact_review_import import import_uscis_fact_review_command
     for item in (db_upgrade, create_user, seed_demo, combine_rules_command, import_unit_code_command,
-                 import_verified_cases_command, apply_fact_verbalization_pilot_command):
+                 import_verified_cases_command, apply_fact_verbalization_pilot_command,
+                 import_uscis_fact_review_command):
         app.cli.add_command(item)

@@ -43,6 +43,18 @@ test('unlinking frees both spans and allows pairing again', () => {
   assert.notEqual(original.link_group, previousGroup);
 });
 
+test('Supported highlights require a matching label from the opposite pane', () => {
+  const original = highlight('source', 'source', 'supported');
+  const supported = highlight('supported', 'representation', 'supported');
+  const contradiction = highlight('conflict', 'representation');
+  const highlights = [original, supported, contradiction];
+  assert.deepEqual(availableCounterparts(highlights, original), [supported]);
+  assert.equal(linkCounterpart(highlights, original, contradiction.id), false);
+  assert.ok(linkCounterpart(highlights, original, supported.id));
+  assert.equal(counterpartFor(highlights, supported), original);
+  removeHighlight(highlights, original);
+  assert.ok(needsCounterpart(supported));
+});
 test('deleting either side removes that highlight and clears its surviving link', () => {
   for (const side of ['source', 'representation']) {
     const original = highlight('original', 'source');

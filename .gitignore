@@ -1,4 +1,19 @@
-# Track the annotation application from this checkout.
 /*
 !/.gitignore
+!/README.md
 !/annotation_platform/
+!/data/
+/data/*
+!/data/uscis_received_fact_review/
+/data/uscis_received_fact_review/*
+!/data/uscis_received_fact_review/uscis_aao_annotations.json
+!/data/uscis_received_fact_review/uscis_aao_annotations.zip
+!/research/
+/research/*
+!/research/uscis-aao/
+/research/uscis-aao/*
+!/research/uscis-aao/label-leakage.md
+!/research/uscis-aao/prompts/
+/research/uscis-aao/prompts/*
+!/research/uscis-aao/prompts/facts_stage1_extraction_prompt.txt
+!/research/uscis-aao/prompts/facts_stage2_verification_prompt.txt

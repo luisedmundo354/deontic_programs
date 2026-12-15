@@ -32,6 +32,7 @@ def create_app(test_config=None):
     from .rule_labels import source_reference
     from .preparation.views import preparation, preparation_api
     from .manage import register_commands
+    from .uscis_pilot import uscis_pilot
     from .work import work
     init_auth(app)
     app.register_blueprint(api)
@@ -39,6 +40,7 @@ def create_app(test_config=None):
     app.register_blueprint(admin)
     app.register_blueprint(preparation)
     app.register_blueprint(preparation_api)
+    app.register_blueprint(uscis_pilot)
     app.extensions["admin_editor"] = editor_settings()
     app.jinja_env.globals.update(inclusion_decisions=INCLUSION_DECISIONS, source_reference=source_reference)
     register_commands(app)

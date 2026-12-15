@@ -18,7 +18,13 @@ COPY configuration/admin_editor.json ./configuration/admin_editor.json
 COPY --from=frontend /build/lift_annotations/static/dist ./lift_annotations/static/dist
 RUN useradd --system --uid 10001 --create-home annotator && mkdir -p instance && chown 10001:10001 instance
 USER 10001
+CMD ["python", "-m", "lift_annotations", "serve"]
 FROM application AS release
 CMD ["python", "-m", "flask", "--app", "lift_annotations", "db-upgrade"]
+FROM application AS evidence-web
+USER root
+COPY requirements-evidence.txt ./
+RUN pip install --no-cache-dir -r requirements-evidence.txt
+COPY instance/evidence_model ./instance/evidence_model
+USER 10001
 FROM application AS web
-CMD ["python", "-m", "lift_annotations", "serve"]

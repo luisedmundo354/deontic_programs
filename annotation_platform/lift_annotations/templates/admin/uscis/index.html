@@ -1,0 +1,54 @@
+{% extends "admin/base.html" %}
+{% block admin_title %}USCIS pilot{% endblock %}
+{% block admin_description %}Special immigrant juvenile (SIJ) case review{% endblock %}
+
+{% block admin_content %}
+<section class="card section-panel" aria-labelledby="uscis-cases-heading">
+  <div class="spread-row">
+    <h2 id="uscis-cases-heading">Pilot cases</h2>
+    <div class="inline-actions">
+      <a href="{{ url_for('uscis_pilot.checklists') }}">Source checklists</a>
+      <a href="#uscis-rules-heading">Rule catalogue</a>
+      <a href="#uscis-authorities-heading">Authorities</a>
+    </div>
+  </div>
+  <div class="table-container" role="region" aria-label="USCIS pilot cases" tabindex="0">
+    <table class="table" id="uscis-cases">
+      <thead>
+        <tr><th scope="col">Case</th><th scope="col">Status</th><th scope="col">Source</th></tr>
+      </thead>
+      <tbody>
+        {% for case_number, case_record in cases.items() %}
+          <tr>
+            <th scope="row"><a href="{{ url_for('uscis_pilot.case_detail', case_number=case_number) }}">{{ case_number }}</a></th>
+            <td>{{ status_badge('Draft audit' if case_record.review else 'Awaiting audit') }}</td>
+            <td><a href="{{ case_record.decision_url }}" aria-label="AAO decision for {{ case_number }}">AAO decision</a></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card section-panel" aria-labelledby="uscis-rules-heading">
+  <h2 id="uscis-rules-heading">Rule catalogue</h2>
+  <p>These entries map the two draft audits to the applicable provisions.</p>
+  <ul class="admin-history">
+    {% for rule_id, rule in rules.items() %}
+      <li><a href="{{ url_for('uscis_pilot.rule_detail', rule_id=rule_id) }}">{{ rule.title }}</a></li>
+    {% endfor %}
+  </ul>
+</section>
+
+<section class="card section-panel" aria-labelledby="uscis-authorities-heading">
+  <h2 id="uscis-authorities-heading">Authorities</h2>
+  <ul class="admin-history">
+    {% for source_id, source in sources.items() %}
+      <li id="authority-{{ source_id }}">
+        <h3>{{ source.title }}</h3>
+        <a href="{{ source.url }}">{{ source.citation }}</a>
+      </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}

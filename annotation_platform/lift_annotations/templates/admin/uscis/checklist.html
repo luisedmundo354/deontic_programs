@@ -1,0 +1,68 @@
+{% extends "admin/base.html" %}
+{% from "admin/uscis/checklist_elements.html" import evidence_fields, conclusion with context %}
+{% block admin_title %}{{ case_number }}{% endblock %}
+{% block admin_description %}USCIS source checklist{% endblock %}
+
+{% block admin_content %}
+<div class="spread-row">
+  <a class="btn" data-variant="ghost" href="{{ url_for('uscis_pilot.checklists') }}">Back to checklists</a>
+  <a class="btn" data-variant="outline" data-checklist-comparison
+     href="{{ url_for('uscis_pilot.checklist_comparison', case_number=case_number) }}"
+     {% if not boot.element_reviews %}hidden{% endif %}>Compare saved review with Prolog</a>
+</div>
+<div class="checklist-grid" id="uscis-checklist">
+  <section class="card section-panel checklist-source" aria-labelledby="checklist-narrative-heading">
+    <h2 id="checklist-narrative-heading">Case narrative</h2>
+    <p>{{ question }}</p>
+    <p class="subtle" id="checklist-instructions">
+      Select text here, then use <strong>Add selection</strong> on an evidence item. Cite a passage for Supported or Contradicted.
+    </p>
+    <textarea class="textarea checklist-narrative" id="checklist-narrative" rows="16" readonly
+              aria-labelledby="checklist-narrative-heading" aria-describedby="checklist-instructions">{{ narrative }}</textarea>
+  </section>
+
+  <form id="uscis-checklist-form">
+    <section class="card section-panel" aria-labelledby="checklist-evidence-heading">
+      <div class="spread-row">
+        <h2 id="checklist-evidence-heading">Evidence</h2>
+        <a href="#checklist-conclusions-heading">Rule conclusions</a>
+      </div>
+      <p class="subtle">Leave an item pending while you review it. Use Insufficient evidence when the narrative leaves it unresolved.</p>
+      {% for group_id, element_ids in groups.items() %}
+        <details class="checklist-group" data-checklist-group {% if loop.first %}open{% endif %}>
+          <summary>
+            <span>{{ group_titles[group_id] }}</span>
+            <small data-group-progress></small>
+          </summary>
+          {% for element_id in element_ids %}
+            {{ evidence_fields(element_id, elements[element_id], boot.element_reviews.get(element_id, {}), rationale_limit, boot.status_labels) }}
+          {% endfor %}
+        </details>
+      {% endfor %}
+    </section>
+
+    <section class="card section-panel" aria-labelledby="checklist-conclusions-heading">
+      <h2 id="checklist-conclusions-heading">Rule conclusions</h2>
+      <p>Each route uses all its prerequisites. A conclusion is supported when any route is supported.</p>
+      <p><strong>Disposition supported by your judgments</strong> <span data-checklist-disposition></span></p>
+      {% for element_id in conclusions %}
+        {{ conclusion(element_id, elements[element_id], elements, verdict, boot.status_labels, authorities) }}
+      {% endfor %}
+    </section>
+
+    <div class="spread-row checklist-save-bar">
+      <span data-editor-status role="status">{{ 'Saved' if boot.element_reviews else 'No judgments saved' }}</span>
+      <button class="btn" type="submit">Save review</button>
+    </div>
+  </form>
+</div>
+
+<template id="checklist-passage-template">
+  <li class="spread-row">
+    <button class="btn checklist-quote" type="button" data-variant="link" data-jump-to-passage></button>
+    <button class="btn" type="button" data-variant="ghost" data-size="sm" data-remove-passage>Remove</button>
+  </li>
+</template>
+<script id="uscis-checklist-data" type="application/json">{{ boot|tojson }}</script>
+<script type="module" src="{{ url_for('static', filename='dist/uscis-checklist.js', v=asset_version) }}"></script>
+{% endblock %}

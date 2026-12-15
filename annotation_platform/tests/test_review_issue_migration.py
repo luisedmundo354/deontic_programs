@@ -9,7 +9,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from lift_annotations.manage import migration_config
-from lift_annotations.models import Assignment, AuditEvent, Review, ReviewItem, SpanIssue
+from lift_annotations.models import Assignment, AuditEvent, Review, SpanIssue
 from lift_annotations.preparation.models import UnitCodeDraft
 from lift_annotations.preparation.package import digest
 
@@ -42,18 +42,18 @@ def test_mock_cutover_preserves_annotated_inputs_and_new_judgments(app, prepared
         command.downgrade(config, "0005")
 
         with Session(engine) as session:
-            original_item = session.get(ReviewItem, fixture_ids["item"])
-            another_item = ReviewItem(
-                document_id=original_item.document_id, title="Another real rule", position=1,
-                source_text=original_item.source_text, representation_text=original_item.representation_text,
-                code=original_item.code, language=original_item.language, content_hash=original_item.content_hash,
-            )
-            session.add(another_item)
-            session.flush()
+            another_item_id = str(uuid.uuid4())
+            session.execute(text("""
+                INSERT INTO review_items (id, document_id, title, position, source_text,
+                    representation_text, code, language, content_hash, disposition, disposition_reason)
+                SELECT :new_id, document_id, 'Another real rule', 1, source_text,
+                    representation_text, code, language, content_hash, disposition, disposition_reason
+                FROM review_items WHERE id = :original_id
+            """), {"new_id": another_item_id, "original_id": fixture_ids["item"]})
             submitted = session.get(Assignment, assignment_id)
             draft = session.get(Assignment, fixture_ids["assignments"]["other"])
-            deferred = Assignment(user_id=submitted.user_id, item_id=another_item.id)
-            withdrawn = Assignment(user_id=draft.user_id, item_id=another_item.id)
+            deferred = Assignment(user_id=submitted.user_id, item_id=another_item_id)
+            withdrawn = Assignment(user_id=draft.user_id, item_id=another_item_id)
             session.add_all([deferred, withdrawn])
             session.flush()
             for assignment, status in zip(

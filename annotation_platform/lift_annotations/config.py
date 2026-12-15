@@ -24,6 +24,7 @@ def settings(overrides=None):
         "SESSION_COOKIE_HTTPONLY": True, "SESSION_COOKIE_SAMESITE": "Lax",
         "SESSION_COOKIE_SECURE": production, "WTF_CSRF_TIME_LIMIT": 28800,
         "MAX_CONTENT_LENGTH": 524288, "TESTING": False,
+        "EVIDENCE_MODEL_DIRECTORY": os.environ.get("ANNOTATION_EVIDENCE_MODEL_DIRECTORY"),
     }
     result.update(overrides)
     if not result["SECRET_KEY"] or not result["DATABASE_URL"]:

@@ -2,7 +2,10 @@ import uuid
 import pytest
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
+from werkzeug.exceptions import BadRequest
 from lift_annotations.models import Assignment, AuditEvent, Review, ReviewItem, User
+from lift_annotations.review_batches import INFERENCE_REVIEW_DOCUMENT_ID
+from lift_annotations.review_validation import validate_spans
 from lift_annotations.reviews import reopen_review
 
 def headers(token):
@@ -10,6 +13,18 @@ def headers(token):
 
 def endpoint(identifier, action="draft"):
     return f"/api/assignments/{identifier}/{action}"
+
+@pytest.mark.parametrize(("document_id", "limit"), [(INFERENCE_REVIEW_DOCUMENT_ID, 300), ("other-document", 100)])
+def test_highlight_limit_is_specific_to_the_aao_inference_batch(document_id, limit):
+    item = ReviewItem(document_id=document_id, source_text="x" * (limit + 1))
+    highlights = [
+        {"id": str(uuid.uuid4()), "side": "source", "start": index, "end": index + 1,
+         "quote": "x", "label": "missing"}
+        for index in range(limit + 1)
+    ]
+    assert len(validate_spans(highlights[:limit], item, submit=False)) == limit
+    with pytest.raises(BadRequest, match=f"at most {limit} highlights"):
+        validate_spans(highlights, item, submit=False)
 
 def test_health_and_anonymous_access(client, assignment_id):
     assert client.get("/health").json == {"status": "ok"}

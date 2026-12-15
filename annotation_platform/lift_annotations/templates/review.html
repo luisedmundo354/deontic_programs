@@ -4,7 +4,7 @@
 {% block title %}{{ item.title }} · DeonticBench{% endblock %}
 
 {% block content %}
-<div class="page-container workspace" id="review-workspace">
+<div class="page-container workspace{% if boot.select_before_label %} select-before-label{% endif %}" id="review-workspace">
   <nav class="breadcrumbs" aria-label="Breadcrumb">
     <a href="{{ url_for('work.documents') }}" data-leave>My documents</a>
     <span>/</span>
@@ -20,21 +20,45 @@
   {% endcall %}
 
   <div class="instruction-strip">
-    <p>Choose a label and select the passage.</p>
+    {% if boot.select_before_label %}
+      <p>Select a passage, then choose a label{% if boot.evidence_url is defined %} or Find evidence{% endif %}.</p>
+    {% else %}
+      <p>Choose a label and select the passage.</p>
+    {% endif %}
     <div class="inline-actions">
+      {% if boot.evidence_url is defined %}
+      <button type="button" class="btn" data-variant="outline" data-size="sm" id="find-evidence"
+              aria-controls="evidence-results" disabled>Find evidence</button>
+      {% endif %}
       <button type="button" class="btn" data-variant="ghost" data-size="sm" id="toggle-guide"
               aria-expanded="false" aria-controls="quick-guide">Quick guide</button>
       <button type="button" class="btn" data-variant="outline" data-size="sm" id="toggle-highlights"
-              aria-expanded="false" aria-controls="highlights-panel">Highlights (<span id="issue-count">{{ boot.review.issues|length }}</span>)</button>
+              aria-expanded="false" aria-controls="highlights-panel">
+        <span id="highlights-toggle-label">Show highlights</span>
+        <span>(<span id="issue-count">{{ boot.review.issues|length }}</span>)</span>
+      </button>
     </div>
   </div>
 
   <div class="guide" id="quick-guide" hidden>
+    {% if presentation.note_only %}
+    <p><strong>Missing:</strong> Relevant evidence in the source case that the extracted facts omit.</p>
+    <p><strong>Incorrect:</strong> Source case evidence that the extracted facts get wrong.</p>
+    <p><strong>Unsupported:</strong> An extracted fact that the source case gives no basis for.</p>
+    {% else %}
     <p><strong>Missing:</strong> Original rule text that the Representation omits.</p>
     <p><strong>Incorrect:</strong> Original rule text that the Representation gets wrong.</p>
     <p><strong>Unsupported:</strong> a Representation claim that the Original rule gives no basis for.</p>
+    {% endif %}
     <p><strong>Contradictory:</strong> incompatible claims. Highlight both passages, then link them in Highlights before submitting.</p>
+    {% if item.is_aao_inference_review %}
+    <p><strong>Supported:</strong> The AAO decision supports the inference claim. Highlight both passages, then link them in Highlights.</p>
+    <p>Record your case assessment even if there are no highlights.</p>
+    {% elif presentation.note_only %}
+    <p>Leave supported claims unmarked. Record your case assessment even if there are no highlights.</p>
+    {% else %}
     <p>Leave supported passages unmarked. Rate overall quality even if there are no highlights.</p>
+    {% endif %}
     <p>Use Tab to reach controls and Ctrl/Cmd+S to save your draft.</p>
   </div>
 
@@ -47,14 +71,21 @@
   </div>
 
   <div class="review-grid">
-    {{ annotation_panel('source', 'Original rule', item.source_text, issue_labels['source']) }}
-    {{ annotation_panel('representation', 'Representation', item.representation_text, issue_labels['representation']) }}
+    {{ annotation_panel('source', presentation.source_title, item.source_text, issue_labels['source'],
+                        paragraphs=presentation.source_paragraphs(item.source_text),
+                        select_before_label=boot.select_before_label) }}
+    {{ annotation_panel('representation', presentation.representation_title, item.representation_text,
+                        issue_labels['representation'], select_before_label=boot.select_before_label) }}
 
     <aside class="card issues-panel" id="highlights-panel" aria-label="Highlights" hidden>
       {{ highlights_table('issues-list') }}
       <p class="privacy-note">Only you and project administrators can see your judgments.</p>
     </aside>
   </div>
+
+  {% if boot.evidence_url is defined %}{% include "review_evidence.html" %}{% endif %}
+
+  {% if case_context %}{% include "case_review_context.html" %}{% endif %}
 
   {% if item.code %}
     <details class="code-panel">
@@ -64,6 +95,18 @@
   {% endif %}
 
   <section class="card section-panel assessment-panel">
+    {% if presentation.note_only %}
+    <h2>Case assessment</h2>
+    {% if case_context.decision_url is defined %}
+    <p id="case-assessment-guide" class="subtle">Are the facts and rules supplied at inference sufficient to answer the question? Explain whether they support a single disposition and identify any missing evidence or judgment required.</p>
+    {% else %}
+    <p id="case-assessment-guide" class="subtle">Are the extracted facts sufficient to assess the appeal? Do the source facts and supplied authorities support a single disposition under the applicable policy? Explain any missing evidence or judgment required.</p>
+    {% endif %}
+    <div class="overall-note">
+      <label for="overall-comment">Assessment note <span>Required to submit</span></label>
+      <textarea class="textarea" id="overall-comment" aria-describedby="case-assessment-guide" rows="4" maxlength="5000"></textarea>
+    </div>
+    {% else %}
     <div class="assessment-title">
       <h2>Overall quality</h2>
       <p class="subtle">Consider both accuracy and completeness.</p>
@@ -92,6 +135,7 @@
       <label for="overall-comment">Comment <span id="comment-requirement">Optional</span></label>
       <textarea class="textarea" id="overall-comment" rows="2" maxlength="5000"></textarea>
     </div>
+    {% endif %}
   </section>
 
   <div class="review-navigation">
@@ -117,8 +161,21 @@
       <button type="button" class="btn highlight-excerpt" data-variant="link" data-issue-quote></button>
       <small class="highlight-status" data-pair-status hidden>Needs counterpart</small>
     </td>
-    <td class="highlight-actions"><button type="button" class="btn highlight-details-toggle" data-variant="ghost" data-size="sm"
-                data-highlight-details aria-expanded="false">Details</button></td>
+    <td class="highlight-actions">
+      <div class="highlight-row-actions">
+        <button type="button" class="btn highlight-details-toggle" data-variant="ghost" data-size="sm"
+                data-highlight-details aria-expanded="false">Details</button>
+        {% if boot.select_before_label %}
+        <button type="button" class="btn highlight-remove" data-variant="ghost" data-size="icon-sm"
+                data-remove-highlight data-highlight-edit aria-label="Remove highlight" title="Remove highlight">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"
+               stroke-linejoin="round" aria-hidden="true" focusable="false">
+            <path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5m4-5v5"/>
+          </svg>
+        </button>
+        {% endif %}
+      </div>
+    </td>
   </tr>
 </template>
 
@@ -131,8 +188,10 @@
         <div class="inline-actions" data-note-actions>
           <button type="button" class="btn" data-variant="outline" data-size="sm"
                   data-show-note aria-expanded="false">Add note</button>
+          {% if not boot.select_before_label %}
           <button type="button" class="btn" data-variant="ghost" data-size="sm"
                   data-remove-highlight data-highlight-edit>Remove highlight</button>
+          {% endif %}
         </div>
         <div class="field" data-note-field hidden></div>
       </div>

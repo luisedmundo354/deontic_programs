@@ -1,0 +1,78 @@
+{% macro citations(element, authorities) -%}
+  <p class="subtle checklist-citations">
+    {% for citation in element.authorities %}
+      <a href="{{ authorities[citation.authority_source_id].url }}" target="_blank" rel="noopener">{{ citation.authority_provision }}</a>
+    {% endfor %}
+  </p>
+{%- endmacro %}
+
+{% macro element_status(element_id, verdict, labels) -%}
+  {% set status = verdict.element_statuses[element_id] %}
+  <span class="badge checklist-status" data-variant="outline" data-status-element="{{ element_id }}"
+        data-checklist-status="{{ status }}">{{ labels[status] }}</span>
+{%- endmacro %}
+
+{% macro evidence_fields(element_id, element, review, rationale_limit, labels) -%}
+  <section id="element-{{ element_id }}" class="checklist-element" aria-labelledby="question-{{ element_id }}"
+           data-evidence-element="{{ element_id }}">
+    <h3 id="question-{{ element_id }}">{{ element.question }}</h3>
+    {{ citations(element, authorities) }}
+    {% if element.review_method == 'judgment' %}<p class="subtle">Weigh the evidence for this finding.</p>{% endif %}
+    <div class="inline-actions checklist-choices">
+      <label class="checklist-checkbox">
+        <input class="input" type="checkbox" data-mark-supported {% if review.status == 'supported' %}checked{% endif %}>
+        Supported
+      </label>
+      <label>
+        <span class="sr-only">Other judgment</span>
+        <select class="select" data-other-status>
+          {% for status in ('pending', 'contradicted', 'insufficient_evidence') %}
+            <option value="{{ status }}" {% if review.status == status %}selected{% endif %}>{{ 'Other judgment' if status == 'pending' else labels[status] }}</option>
+          {% endfor %}
+        </select>
+      </label>
+      <button type="button" class="btn" data-size="sm" data-variant="outline" data-add-passage>Add selection</button>
+    </div>
+    <p class="subtle" data-selection-message role="status" hidden></p>
+    <ul class="checklist-passages" data-passages aria-label="Selected evidence" hidden></ul>
+    <details {% if review.rationale %}open{% endif %}>
+      <summary>Rationale</summary>
+      <label class="field">
+        <span class="sr-only">Rationale for this judgment</span>
+        <textarea class="textarea" rows="2" maxlength="{{ rationale_limit }}" data-rationale>{{ review.rationale|default('') }}</textarea>
+      </label>
+    </details>
+  </section>
+{%- endmacro %}
+
+{% macro conclusion(element_id, element, elements, verdict, labels, authorities) -%}
+  <details id="element-{{ element_id }}" class="checklist-conclusion">
+    <summary>
+      <span>{{ element.question }}</span>
+      {{ element_status(element_id, verdict, labels) }}
+    </summary>
+    {{ citations(element, authorities) }}
+    <ul class="checklist-routes">
+      {% for route_id, prerequisites in element.routes.items() %}
+        {% set route_status = verdict.route_statuses[element_id][route_id] %}
+        <li>
+          <div class="spread-row">
+            <strong>{{ route_id|replace('_', ' ')|capitalize }}</strong>
+            <span class="badge checklist-status" data-variant="outline" data-status-route="{{ route_id }}"
+                  data-checklist-status="{{ route_status }}">{{ labels[route_status] }}</span>
+          </div>
+          <ul class="checklist-routes">
+            {% for premise in prerequisites %}
+              {% set prerequisite_id = premise.removeprefix('!') %}
+              <li>
+                <a href="#element-{{ prerequisite_id }}" data-prerequisite>{{ elements[prerequisite_id].question }}</a>
+                {% if premise.startswith('!') %}<small>Requires affirmative contradiction</small>{% endif %}
+                {{ element_status(prerequisite_id, verdict, labels) }}
+              </li>
+            {% endfor %}
+          </ul>
+        </li>
+      {% endfor %}
+    </ul>
+  </details>
+{%- endmacro %}

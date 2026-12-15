@@ -160,6 +160,23 @@
   background: var(--muted);
 }
 
+.uscis-section-heading {
+  margin-top: var(--space-4);
+}
+
+.uscis-review-list {
+  padding-inline-start: var(--space-6);
+  list-style: disc;
+}
+
+.uscis-review-list-numbered {
+  list-style: decimal;
+}
+
+.uscis-review-list li + li {
+  margin-top: var(--space-1);
+}
+
 @media (max-width: 1023px) {
   .admin-export-grid,
   .admin-text-pair {

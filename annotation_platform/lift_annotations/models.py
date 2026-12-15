@@ -5,6 +5,8 @@ from flask_login import UserMixin
 from sqlalchemy import Boolean, CheckConstraint, DateTime, ForeignKey, Integer, JSON, String, Text, UniqueConstraint, false
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 from .case_validation import AnswerLabel, CaseContent, CaseJudgment
+from .review_batches import INFERENCE_REVIEW_DOCUMENT_ID
+from .review_presentation import CaseReviewContext, PRESENTATIONS, RULE_REPRESENTATION, ReviewPresentation, ReviewType
 
 INCLUSION_DECISIONS = ("included", "excluded")
 
@@ -50,6 +52,14 @@ class Document(Base):
     title: Mapped[str] = mapped_column(Text)
     source_label: Mapped[str] = mapped_column(Text, default="Demo dataset")
     position: Mapped[int] = mapped_column(Integer, default=0)
+    review_type: Mapped[ReviewType] = mapped_column(String(24), default=RULE_REPRESENTATION,
+                                                     server_default=RULE_REPRESENTATION)
+    __table_args__ = (CheckConstraint("review_type IN ('rule_representation','uscis_fact_support')",
+                                      name="document_review_type"),)
+
+    @property
+    def presentation(self) -> ReviewPresentation:
+        return PRESENTATIONS[self.review_type]
 
 class ReviewItem(Base):
     __tablename__ = "review_items"
@@ -64,11 +74,16 @@ class ReviewItem(Base):
     content_hash: Mapped[str] = mapped_column(String(64))
     disposition: Mapped[str] = mapped_column(String(16), default="included")
     disposition_reason: Mapped[str] = mapped_column(Text, default="")
+    review_context: Mapped[CaseReviewContext | None] = mapped_column(JSON(none_as_null=True), deferred=True)
     document: Mapped[Document] = relationship()
     __table_args__ = (
         CheckConstraint("disposition IN ('included','excluded')", name="item_disposition"),
         CheckConstraint("disposition='included' OR length(trim(disposition_reason))>0", name="item_disposition_reason"),
     )
+
+    @property
+    def is_aao_inference_review(self) -> bool:
+        return self.document_id == INFERENCE_REVIEW_DOCUMENT_ID
 
 class Assignment(Base):
     __tablename__ = "assignments"
@@ -116,9 +131,9 @@ class SpanIssue(Base):
         CheckConstraint("side IN ('source','representation')", name="span_side"),
         CheckConstraint("start>=0 AND \"end\">start", name="span_range"),
         CheckConstraint(
-            "((side = 'source' AND label IN ('missing', 'incorrect', 'contradictory')) OR "
-            "(side = 'representation' AND label IN ('unsupported', 'contradictory'))) AND "
-            "(link_group IS NULL OR label = 'contradictory')",
+            "((side = 'source' AND label IN ('missing', 'incorrect', 'contradictory', 'supported')) OR "
+            "(side = 'representation' AND label IN ('unsupported', 'contradictory', 'supported'))) AND "
+            "(link_group IS NULL OR label IN ('contradictory', 'supported'))",
             name="span_label",
         ),
     )

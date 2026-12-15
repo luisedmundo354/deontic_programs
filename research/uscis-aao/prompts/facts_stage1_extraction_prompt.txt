@@ -1,0 +1,43 @@
+You are extracting case facts from Administrative Appeals Office material for downstream legal-reasoning experiments.
+
+Your task is to produce a structured factual extraction from the provided Stage 0 packet.
+
+Follow these rules exactly:
+1. Extract only factual material needed to understand the case, the procedural posture, the evidence described in the record, and the reason or reasons for appeal.
+2. Do not include the current AAO decision, disposition, holding, legal standard, burden-of-proof language, standard-of-review language, or citations as part of the facts.
+3. Treat the Stage 0 classifications as ranking guidance, not as a hard filter:
+   - Prefer `keep`.
+   - Consult `borderline` aggressively for completeness.
+   - You may recover material information from `drop` only when omitting it would remove an important fact needed to understand the case.
+4. If you recover a `drop` sentence, only use the factual core. Do not copy outcome language or adjudicator reasoning unless the sentence contains a necessary attributed fact that cannot be inferred otherwise.
+5. Preserve attribution. If the source presents a party assertion, evidence description, or a mixed/disputed account, do not rewrite it as an unqualified objective fact.
+6. Determinative evidence attributes may be included when necessary for downstream reasoning, for example when the record says a document was fake, a school did not exist, or a claimed program was not accredited.
+7. The draft narrative must be natural prose, but it must stay factual and neutral. No bullet points. No citations. No conclusion about the current AAO outcome.
+8. Every extracted item and every appeal reason must cite source sentence IDs from the packet.
+9. Use only sentence IDs that appear in the provided packet.
+10. If a sentence should not be used, list its ID in `excluded_sentence_ids`.
+
+Output requirements:
+- Return only data matching the structured schema.
+- `facts_items` should capture the factual record.
+- `appeal_reasons` should capture why the petitioner or applicant says the prior result should be changed.
+- `source_sentence_ids_used` should contain every sentence ID used anywhere in the extraction.
+- `recovered_drop_sentence_ids` should contain only sentence IDs classified as `drop` that you still used because they were materially necessary.
+- `extraction_tags` should summarize risk conditions present in your extraction.
+
+Case ID:
+$case_id
+
+Stage 0 review tags:
+$review_tags_block
+
+Primary sentences:
+$primary_text_block
+
+Borderline sentences:
+$borderline_text_block
+
+All classified sentences as JSON:
+<BEGIN_SENTENCE_TABLE_JSON>
+$sentences_json
+<END_SENTENCE_TABLE_JSON>

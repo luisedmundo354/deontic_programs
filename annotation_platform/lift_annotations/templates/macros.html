@@ -1,28 +1,36 @@
-{% macro annotation_panel(side, title, text, labels, editable=True) -%}
+{% macro annotation_panel(side, title, text, labels, editable=True, paragraphs=(), select_before_label=False) -%}
 <section class="card text-panel {{ side }}-panel" aria-labelledby="{{ side }}-heading">
   <div class="panel-heading">
     <h2 id="{{ side }}-heading">{{ title }}</h2>
   </div>
 
   {% if editable %}
-  <div class="annotation-toolbar" role="group" aria-label="{{ title }} issue type">
+  <div class="annotation-toolbar" role="group" aria-label="{{ title }} labels">
     {% for issue_label in labels %}
       <button class="btn" data-variant="outline" type="button"
               data-side="{{ side }}" data-label="{{ issue_label }}"
-              aria-pressed="{{ 'true' if loop.first else 'false' }}">
+              {% if select_before_label %}disabled{% else %}aria-pressed="{{ 'true' if loop.first else 'false' }}"{% endif %}>
         <span class="label-dot {{ issue_label }}" aria-hidden="true"></span>{{ issue_label|title }}
       </button>
     {% endfor %}
   </div>
   {% endif %}
 
-  {# Exact text: indentation or wrappers here change annotation offsets. #}
+  {# Preserve the exact text content, including whitespace used by annotation offsets. #}
+  {% if select_before_label %}<div class="text-scroll">{% endif %}
   <div
     class="text-content"
     id="{{ side }}-text"
     tabindex="0"
-    aria-label="{{ title }} text{{ '; select a passage to highlight' if editable else '; read-only' }}"
-  >{{ text }}</div>
+    aria-label="{{ title }} text{{ '; select a passage' if editable else '; read-only' }}"
+  >
+    {%- for paragraph in paragraphs -%}
+      <p class="decision-paragraph">{{ paragraph }}</p>
+    {%- else -%}
+      {{ text }}
+    {%- endfor -%}
+  </div>
+  {% if select_before_label %}</div>{% endif %}
 
 </section>
 {%- endmacro %}
@@ -40,11 +48,11 @@
 </div>
 {%- endmacro %}
 
-{% macro highlight_type(label='', side='') -%}
+{% macro highlight_type(label='', side='', pane_titles={}) -%}
 <td class="highlight-type">
   <span class="badge highlight-tag" data-variant="outline" data-issue-label>{{ label|title }}</span>
   <small class="highlight-side" data-issue-side data-side="{{ side }}">
-    {{ 'Original rule' if side == 'source' else 'Representation' if side == 'representation' else '' }}
+    {{ pane_titles.get(side, '') }}
   </small>
 </td>
 {%- endmacro %}

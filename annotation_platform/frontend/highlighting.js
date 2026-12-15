@@ -1,16 +1,18 @@
 import { createTextAnnotator } from '@recogito/text-annotator';
 import { toUTF16 } from './offsets.js';
+import { rangeForPassage, scrollToPassage } from './passage-selection.js';
 
 const colors = {
   missing: '#bae7de',
   unsupported: '#d8c9ef',
   incorrect: '#ffdfaa',
-  contradictory: '#efb6bb'
+  contradictory: '#efb6bb',
+  supported: '#bbdfb5'
 };
 
 export function annotatePane(side, text, {editable = false, activeLabel} = {}) {
   const element = document.getElementById(side + '-text');
-  element.textContent = text;
+  if (element.textContent !== text) element.textContent = text;
   return createTextAnnotator(element, {
     annotatingEnabled: editable,
     selectionMode: 'shortest',
@@ -22,10 +24,15 @@ export function annotatePane(side, text, {editable = false, activeLabel} = {}) {
   });
 }
 
-export function jumpToHighlight(annotator, id) {
+export function jumpToHighlight(annotator, issue, text) {
+  if (annotator.element.closest('.text-scroll')) {
+    const range = rangeForPassage(annotator.element, text, issue);
+    if (range) scrollToPassage(annotator.element, range);
+    return;
+  }
   annotator.element.focus({preventScroll: true});
   annotator.element.scrollIntoView({block: 'nearest'});
-  annotator.scrollIntoView(id, annotator.element);
+  annotator.scrollIntoView(issue.id, annotator.element);
 }
 
 export function annotationFor(issue, text) {
@@ -61,7 +68,7 @@ export function startInspection(boot) {
   }
   document.querySelectorAll('[data-inspection-jump]').forEach(control => {
     const issue = issues.get(control.dataset.inspectionJump);
-    control.addEventListener('click', () => jumpToHighlight(annotators[issue.side], issue.id));
+    control.addEventListener('click', () => jumpToHighlight(annotators[issue.side], issue, boot[issue.side]));
   });
   document.querySelectorAll('[data-inspection-details]').forEach(control => {
     const details = document.getElementById(control.getAttribute('aria-controls'));

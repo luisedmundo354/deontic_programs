@@ -9,11 +9,19 @@ from flask import abort
 from .models import ReviewItem
 
 SpanSide = Literal["source", "representation"]
-SpanLabel = Literal["missing", "incorrect", "unsupported", "contradictory"]
+SpanLabel = Literal["missing", "incorrect", "unsupported", "contradictory", "supported"]
 ISSUE_LABELS: dict[SpanSide, tuple[SpanLabel, ...]] = {
     "source": ("missing", "incorrect", "contradictory"),
     "representation": ("unsupported", "contradictory"),
 }
+AAO_ISSUE_LABELS: dict[SpanSide, tuple[SpanLabel, ...]] = {
+    side: labels + ("supported",) for side, labels in ISSUE_LABELS.items()
+}
+LINKED_LABELS = frozenset(("contradictory", "supported"))
+
+
+def issue_labels_for(item: ReviewItem) -> dict[SpanSide, tuple[SpanLabel, ...]]:
+    return AAO_ISSUE_LABELS if item.is_aao_inference_review else ISSUE_LABELS
 
 
 class ValidatedSpan(TypedDict):
@@ -53,11 +61,13 @@ def bounded_string(value: object, limit: int, description: str) -> str:
 
 
 def validate_spans(issues: object, item: ReviewItem, *, submit: bool) -> list[ValidatedSpan]:
-    if not isinstance(issues, list) or len(issues) > 100:
-        abort(400, description="A review can contain at most 100 issues.")
+    maximum_highlights = 300 if item.is_aao_inference_review else 100
+    if not isinstance(issues, list) or len(issues) > maximum_highlights:
+        abort(400, description=f"A review can contain at most {maximum_highlights} highlights.")
     seen: set[str] = set()
     spans: list[ValidatedSpan] = []
-    groups: dict[str, list[SpanSide]] = defaultdict(list)
+    issue_labels = issue_labels_for(item)
+    groups: dict[str, list[tuple[SpanSide, SpanLabel]]] = defaultdict(list)
     for issue in issues:
         if not isinstance(issue, dict):
             abort(400, description="An issue is invalid.")
@@ -67,10 +77,10 @@ def validate_spans(issues: object, item: ReviewItem, *, submit: bool) -> list[Va
         seen.add(identifier)
 
         raw_side, raw_label = issue.get("side"), issue.get("label")
-        if not isinstance(raw_side, str) or raw_side not in ISSUE_LABELS:
+        if not isinstance(raw_side, str) or raw_side not in issue_labels:
             abort(400, description="Choose an issue type for the selected text.")
         side = cast(SpanSide, raw_side)
-        if not isinstance(raw_label, str) or raw_label not in ISSUE_LABELS[side]:
+        if not isinstance(raw_label, str) or raw_label not in issue_labels[side]:
             abort(400, description="Choose an issue type for the selected text.")
         label = cast(SpanLabel, raw_label)
         text = item.source_text if side == "source" else item.representation_text
@@ -85,17 +95,22 @@ def validate_spans(issues: object, item: ReviewItem, *, submit: bool) -> list[Va
         group = issue.get("link_group")
         if group is not None:
             group = uuid_string(group)
-            if label != "contradictory":
-                abort(400, description="Only Contradictory highlights can have a counterpart.")
-            groups[group].append(side)
-        elif submit and label == "contradictory":
-            abort(400, description="Link a counterpart for every contradiction before submitting.")
+            if label not in LINKED_LABELS:
+                allowed_labels = "Contradictory or Supported" if item.is_aao_inference_review else "Contradictory"
+                abort(400, description=f"Only {allowed_labels} highlights can have a counterpart.")
+            groups[group].append((side, label))
+        elif submit and label in LINKED_LABELS:
+            required_pair = "contradiction" if label == "contradictory" else "supported claim"
+            abort(400, description=f"Link a counterpart for every {required_pair} before submitting.")
         spans.append(ValidatedSpan(
             id=identifier, side=side, start=start, end=end, quote=quote,
             label=label, comment=comment, link_group=group,
         ))
-    if any(len(sides) != 2 or sides[0] == sides[1] for sides in groups.values()):
-        abort(400, description="A contradiction link needs one highlight from each text.")
+    for members in groups.values():
+        if len(members) != 2 or members[0][0] == members[1][0]:
+            abort(400, description="A link needs one highlight from each text.")
+        if members[0][1] != members[1][1]:
+            abort(400, description="Linked highlights must have the same label.")
     return spans
 
 
@@ -114,10 +129,16 @@ def validate_payload(payload: object, item: ReviewItem, *, submit: bool) -> Vali
     if type(cannot_assess) is not bool:
         abort(400, description="The assessment option is invalid.")
     comment = bounded_string(payload.get("comment", ""), 5000, "Comments must be at most 5,000 characters.")
-    if cannot_assess and rating is not None:
-        abort(400, description="Choose a rating or cannot assess, not both.")
-    if submit and ((cannot_assess and not comment.strip()) or (not cannot_assess and rating is None)):
-        abort(400, description="Choose a rating, or explain why you cannot assess this representation.")
+    if item.document.presentation.note_only:
+        if rating is not None or cannot_assess:
+            abort(400, description="Use the case assessment note for this review.")
+        if submit and not comment.strip():
+            abort(400, description="Add a case assessment before submitting.")
+    else:
+        if cannot_assess and rating is not None:
+            abort(400, description="Choose a rating or cannot assess, not both.")
+        if submit and ((cannot_assess and not comment.strip()) or (not cannot_assess and rating is None)):
+            abort(400, description="Choose a rating, or explain why you cannot assess this representation.")
     issues = validate_spans(payload.get("issues", []), item, submit=submit)
     return ValidatedReview(
         revision=revision, rating=rating, cannot_assess=cannot_assess, comment=comment, issues=issues,

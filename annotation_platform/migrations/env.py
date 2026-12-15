@@ -4,6 +4,7 @@ from sqlalchemy import create_engine
 from lift_annotations.config import settings
 from lift_annotations.models import Base
 from lift_annotations import case_references  # Register verified case metadata for drift checks.
+from lift_annotations import uscis_checklist_reviews  # Register USCIS checklist metadata.
 from lift_annotations.preparation import models  # Register preparation metadata for drift checks.
 
 config = context.config

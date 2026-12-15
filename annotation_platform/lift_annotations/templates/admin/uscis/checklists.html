@@ -1,0 +1,21 @@
+{% extends "admin/base.html" %}
+{% block admin_title %}USCIS source checklists{% endblock %}
+
+{% block admin_content %}
+<a class="btn" data-variant="ghost" href="{{ url_for('uscis_pilot.index') }}">Back to USCIS pilot</a>
+<section class="card section-panel" aria-label="Source checklist cases">
+  <table class="table">
+    <thead><tr><th scope="col">Case</th><th scope="col">Reviewed elements</th></tr></thead>
+    <tbody>
+      {% for row in checklist_rows %}
+        <tr>
+          <th scope="row">
+            <a href="{{ url_for('uscis_pilot.checklist_review', case_number=row.case_number) }}">{{ row.case_number }}</a>
+          </th>
+          <td>{{ 'Input changed' if row.stale else '{} of {}'.format(row.answered, evidence_count) }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

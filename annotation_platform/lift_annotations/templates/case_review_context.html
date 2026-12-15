@@ -1,0 +1,19 @@
+{% if case_context.decision_url is defined %}
+  <p class="case-review-source"><a href="{{ case_context.decision_url }}" target="_blank" rel="noopener noreferrer">Official AAO decision (PDF)</a></p>
+  {% set sections = [
+    ('Rules supplied at inference', case_context.authorities_text),
+    ('Question supplied at inference', case_context.inference_question)
+  ] %}
+{% else %}
+  {% set sections = [
+  ('Supplied authorities', case_context.authorities_text),
+  ('Encoded rules', case_context.encoded_rules_text),
+  ('Program reasoning', case_context.encoded_reasoning_text)
+  ] %}
+{% endif %}
+{% for title, body in sections %}
+<details class="code-panel case-review-context">
+  <summary>{{ title }}</summary>
+  <div class="case-review-context-text" role="region" aria-label="{{ title }}" tabindex="0">{{ body }}</div>
+</details>
+{% endfor %}

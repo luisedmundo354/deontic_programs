@@ -1,4 +1,8 @@
 /* Annotation geometry and state; shared controls come from Basecoat. */
+.workspace {
+  max-width: none;
+}
+
 .breadcrumbs {
   display: flex;
   flex-wrap: wrap;
@@ -30,10 +34,6 @@
 
 .instruction-strip p {
   min-width: 0;
-}
-
-#toggle-highlights {
-  gap: 0;
 }
 
 .guide {
@@ -105,16 +105,74 @@
   background: #a43947;
 }
 
-.text-content {
-  padding: var(--space-4);
+.label-dot.supported {
+  background: #387848;
+}
+
+.text-content,
+.text-scroll {
   min-height: 16rem;
   max-height: 32rem;
   overflow-y: auto;
+}
+
+.text-content {
+  padding: var(--space-4);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   font-size: 1rem;
   line-height: 1.7;
   cursor: text;
+}
+
+.text-scroll .text-content {
+  max-height: none;
+  overflow: visible;
+}
+
+.decision-paragraph {
+  white-space: normal;
+}
+
+.decision-paragraph + .decision-paragraph {
+  margin-block-start: .7em;
+}
+
+.evidence-sort {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-block-end: var(--space-3);
+}
+
+.evidence-results-body {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-4);
+}
+
+.evidence-table {
+  max-height: 24rem;
+  overflow: auto;
+}
+
+.evidence-table th,
+.evidence-table td {
+  font-size: .8rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.evidence-passage.btn {
+  white-space: normal;
+  height: auto;
+  text-align: start;
+  padding-inline: 0;
+}
+
+::highlight(evidence-match) {
+  background-color: #dbeafe;
+  text-decoration: underline;
 }
 
 .issues-panel {
@@ -153,6 +211,22 @@
   padding-inline: var(--space-1);
   font-size: .75rem;
   white-space: nowrap;
+}
+
+.select-before-label .highlights-table .highlight-actions {
+  width: 5.75rem;
+}
+
+.highlight-row-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-1);
+}
+
+.highlight-remove svg {
+  width: 1rem;
+  height: 1rem;
 }
 
 .highlights-table tr.selected > td {
@@ -261,6 +335,23 @@
   font-family: var(--font-mono);
   font-size: .875rem;
   line-height: 1.6;
+}
+
+.case-review-context + .case-review-context {
+  margin-top: var(--space-2);
+}
+
+.case-review-source {
+  margin-top: var(--space-4);
+}
+
+.case-review-context-text {
+  max-height: min(55vh, 30rem);
+  overflow: auto;
+  padding: var(--space-4);
+  border-top: 1px solid var(--border);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 
 .assessment-panel {
@@ -377,8 +468,12 @@
 
 @media (min-width: 1280px) {
   .review-grid:has(> .issues-panel:not([hidden])) {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 18rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) 18rem;
   }
+  .workspace .review-grid:has(> .issues-panel:not([hidden])) {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) min(36rem, 38%);
+  }
+
   .issues-panel {
     grid-column: auto;
   }
@@ -391,7 +486,8 @@
   .unable-option {
     min-height: 44px;
   }
-  .text-content {
+  .text-content,
+  .text-scroll {
     min-height: 12rem;
     max-height: 24rem;
   }

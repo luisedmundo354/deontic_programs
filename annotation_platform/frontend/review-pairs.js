@@ -1,15 +1,19 @@
+export function canHaveCounterpart(highlight) {
+  return highlight.label === 'contradictory' || highlight.label === 'supported';
+}
+
 export function counterpartFor(highlights, highlight) {
-  if (highlight.label !== 'contradictory' || !highlight.link_group) return null;
+  if (!canHaveCounterpart(highlight) || !highlight.link_group) return null;
   return highlights.find(candidate =>
-    candidate.label === 'contradictory' &&
+    candidate.label === highlight.label &&
     candidate.side !== highlight.side &&
     candidate.link_group === highlight.link_group
   ) ?? null;
 }
 
 function canPair(highlight, candidate) {
-  return highlight.label === 'contradictory' && !highlight.link_group &&
-    candidate.label === 'contradictory' && !candidate.link_group &&
+  return needsCounterpart(highlight) &&
+    candidate.label === highlight.label && !candidate.link_group &&
     highlight.side !== candidate.side;
 }
 
@@ -40,5 +44,5 @@ export function removeHighlight(highlights, highlight) {
 }
 
 export function needsCounterpart(highlight) {
-  return highlight.label === 'contradictory' && !highlight.link_group;
+  return canHaveCounterpart(highlight) && !highlight.link_group;
 }

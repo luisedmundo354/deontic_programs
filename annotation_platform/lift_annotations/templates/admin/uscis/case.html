@@ -1,0 +1,123 @@
+{% extends "admin/base.html" %}
+{% block admin_title %}{{ case_number }}{% endblock %}
+{% block admin_description %}USCIS SIJ pilot case{% endblock %}
+
+{% block admin_content %}
+{% set review = case_record.review %}
+<div class="spread-row">
+  <div class="inline-actions">
+    <a class="btn" data-variant="ghost" href="{{ url_for('uscis_pilot.index') }}">Back to USCIS pilot</a>
+    <a class="btn" data-variant="outline" href="{{ case_record.decision_url }}">Original AAO decision</a>
+    {% if checklist_available %}
+      <a class="btn" href="{{ url_for('uscis_pilot.checklist_review', case_number=case_number) }}">Review source checklist</a>
+    {% endif %}
+  </div>
+  {{ status_badge('Draft audit' if review else 'Awaiting audit') }}
+</div>
+
+<section class="card section-panel" aria-labelledby="uscis-narrative-heading">
+  <h2 id="uscis-narrative-heading">Original narrative</h2>
+  {% for paragraph in case_record.narrative.split('\n\n') %}
+    <p class="admin-preserve-text">{{ paragraph }}</p>
+  {% endfor %}
+  <h3>Question</h3>
+  <p>{{ case_record.question }}</p>
+</section>
+
+{% if review %}
+  <section class="card section-panel" aria-labelledby="uscis-audit-heading">
+    <h2 id="uscis-audit-heading">Draft audit</h2>
+    <p>{{ review.summary }}</p>
+    <div class="inline-actions">
+      <a href="#uscis-edits-heading">Proposed edits</a>
+      {% if review.synthetic_additions %}<a href="#uscis-synthetic-heading">Synthetic suggestions</a>{% endif %}
+      <a href="#uscis-rule-map-heading">Rule map</a>
+      <a href="#uscis-evidence-heading">Decision excerpts</a>
+    </div>
+    <h3 class="uscis-section-heading">Questions for review</h3>
+    <ul class="uscis-review-list">
+      {% for question in review.open_questions %}<li>{{ question }}</li>{% endfor %}
+    </ul>
+  </section>
+
+  <section class="card section-panel" aria-labelledby="uscis-edits-heading">
+    <h2 id="uscis-edits-heading">Proposed source-backed edits</h2>
+    <ol class="admin-history">
+      {% for edit in review.edits %}
+        <li id="edit-{{ edit.id }}">
+          <p>{{ edit.rationale }}</p>
+          <div class="admin-text-pair">
+            <div><h3>Original text</h3><p>{{ edit.before }}</p></div>
+            <div><h3>Proposed text</h3><p>{{ edit.after }}</p></div>
+          </div>
+          <ul class="uscis-review-list">
+            {% for evidence_id in edit.evidence_ids %}
+              <li><a href="#evidence-{{ evidence_id }}">{{ review.evidence[evidence_id].label }} · {{ review.evidence[evidence_id].location }}</a></li>
+            {% endfor %}
+          </ul>
+        </li>
+      {% endfor %}
+    </ol>
+  </section>
+
+  {% if review.synthetic_additions %}
+    <section class="card section-panel" aria-labelledby="uscis-synthetic-heading">
+      <h2 id="uscis-synthetic-heading">Synthetic suggestions</h2>
+      <p>Previously proposed additions for a hypothetical variant. Review each separately from the source-backed edits.</p>
+      <ol class="uscis-review-list uscis-review-list-numbered">
+        {% for suggestion in review.synthetic_additions %}<li>{{ suggestion }}</li>{% endfor %}
+      </ol>
+    </section>
+  {% endif %}
+
+  <section class="card section-panel" aria-labelledby="uscis-rule-map-heading">
+    <h2 id="uscis-rule-map-heading">Rule map</h2>
+    <div class="table-container" role="region" aria-label="USCIS case rule map" tabindex="0">
+      <table class="table admin-table">
+        <thead>
+          <tr><th scope="col">Rule</th><th scope="col">Status</th><th scope="col">Finding and evidence</th></tr>
+        </thead>
+        <tbody>
+          {% for item in review.rule_map %}
+            <tr id="rule-{{ item.rule_id }}">
+              <th scope="row"><a href="{{ url_for('uscis_pilot.rule_detail', rule_id=item.rule_id) }}">{{ rules[item.rule_id].title }}</a></th>
+              <td>{{ status_badge(item.status) }}</td>
+              <td>
+                <p>{{ item.finding }}</p>
+                {% if item.evidence_ids %}
+                  <ul class="uscis-review-list">
+                    {% for evidence_id in item.evidence_ids %}
+                      <li><a href="#evidence-{{ evidence_id }}">{{ review.evidence[evidence_id].location }} · {{ review.evidence[evidence_id].label }}</a></li>
+                    {% endfor %}
+                  </ul>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card section-panel" aria-labelledby="uscis-evidence-heading">
+    <h2 id="uscis-evidence-heading">Decision excerpts</h2>
+    <p class="subtle">The archived text can contain transcription artifacts.</p>
+    <ul class="admin-history">
+      {% for evidence_id, evidence in review.evidence.items() %}
+        <li id="evidence-{{ evidence_id }}">
+          <h3>{{ evidence.label }}</h3>
+          <p class="subtle">{{ evidence.location }}</p>
+          <blockquote>{{ evidence.excerpt }}</blockquote>
+        </li>
+      {% endfor %}
+    </ul>
+  </section>
+{% endif %}
+
+<section class="card section-panel" aria-label="Archived AAO decision">
+  <details>
+    <summary>Archived decision text</summary>
+    <p class="admin-preserve-text">{{ case_record.archived_decision_text }}</p>
+  </details>
+</section>
+{% endblock %}
