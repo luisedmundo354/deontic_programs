@@ -1,6 +1,6 @@
 """Application factory for the standalone annotation platform."""
 from pathlib import Path
-from flask import Flask, jsonify, redirect, request, url_for
+from flask import Flask, jsonify, redirect, render_template, request, url_for
 from flask_login import current_user
 from flask_wtf.csrf import CSRFError, CSRFProtect
 from sqlalchemy import text
@@ -46,7 +46,9 @@ def create_app(test_config=None):
     register_commands(app)
     @app.get("/")
     def index():
-        endpoint = "admin.overview" if current_user.is_authenticated and current_user.role == "admin" else "work.documents"
+        if not current_user.is_authenticated:
+            return render_template("landing.html")
+        endpoint = "admin.overview" if current_user.role == "admin" else "work.documents"
         return redirect(url_for(endpoint))
     @app.get("/health")
     def health():

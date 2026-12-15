@@ -30,5 +30,5 @@ def test_tests_cannot_use_development_database():
 
 def test_factory_and_csrf_available():
     app = create_app({"SECRET_KEY": "test", "DATABASE_URL": TEST_URL, "TESTING": True})
-    assert app.test_client().get("/").status_code == 302
+    assert app.test_client().get("/").status_code == 200
     app.extensions["annotation_engine"].dispose()

@@ -9,14 +9,15 @@
   >
   <meta name="csrf-token" content="{{ csrf_token() }}">
   <title>{% block title %}DeonticBench · Rule review{% endblock %}</title>
+  {% block description %}{% endblock %}
   <link
     rel="stylesheet"
     href="{{ url_for('static', filename='dist/annotation.css', v=asset_version) }}"
   >
-  <script
+  {% block scripts %}<script
     type="module"
     src="{{ url_for('static', filename='dist/annotation.js', v=asset_version) }}"
-  ></script>
+  ></script>{% endblock %}
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -34,6 +35,8 @@
           <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
           <button class="btn" data-variant="ghost" type="submit">Sign out</button>
         </form>
+      {% else %}
+        {% block anonymous_navigation %}{% endblock %}
       {% endif %}
     </div>
   </header>

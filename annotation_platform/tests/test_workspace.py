@@ -8,9 +8,25 @@ from lift_annotations.models import Assignment, ReviewItem
 def boot(page):
     return json.loads(re.search(r'<script id="review-data" type="application/json">(.*?)</script>',page.text,re.S).group(1))
 
+def test_public_homepage_shows_research_materials(client):
+    response = client.get("/")
+    assert response.status_code == 200
+    for target in (
+        'href="/login"', "tree/main/annotation_platform", "uscis_aao_annotations.zip",
+        "uscis_aao_annotations.json", "facts_stage1_extraction_prompt.txt",
+        "facts_stage2_verification_prompt.txt", "label-leakage.md",
+    ):
+        assert target in response.text
+    for image in ("aao-review-workspace.png", "aao-linked-contradiction.png"):
+        path = "/static/research/" + image
+        assert path in response.text
+        assert client.get(path).mimetype == "image/png"
+    assert "review-data" not in response.text
+
 def test_dashboard_and_workspace_are_private(app, client, login, assignment_id):
     assert client.get('/documents').status_code==302
     login()
+    assert client.get("/").location.endswith("/documents")
     assert 'Your documents' in client.get('/documents').text
     page=client.get('/review/'+assignment_id)
     assert page.status_code==200
