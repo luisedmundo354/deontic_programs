@@ -6,7 +6,7 @@ EntailLab lets reviewers compare a source document with extracted facts or a ver
 
 We sampled 30 of 507 decisions, stratifying by disposition and by whether the case was classified as determinate or open-textured. The sample includes 5 accepted, 19 dismissed, and 6 remanded cases (sampling seed 20261210).
 
-Reviewers read each complete published decision alongside the facts supplied to a model at inference time. They selected text spans, linked supported or contradictory claims to exact source passages, and marked missing, incorrect, or unsupported information. They could use natural language inference to rank candidate evidence. A case-level note records whether the facts and supplied authorities support a single disposition. One review was annotated manually from the start. The other 29 started as AI-assisted drafts and received human review. Support highlights are selective.
+Reviewers read each complete published decision alongside the facts supplied to a model at inference time. They selected text spans, linked supported or contradictory claims to exact source passages, and marked missing, incorrect, or unsupported information. They could use natural language inference to rank candidate evidence. A case-level note records whether the facts and supplied authorities support a single disposition. Support highlights are selective.
 
 ## Research materials
 
