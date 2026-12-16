@@ -40,14 +40,10 @@
   background: var(--background);
 }
 
-.research-home figcaption,
-.review-method-note {
-  color: var(--muted-foreground);
-  font-size: .875rem;
-}
-
 .research-home figcaption {
   margin-top: .6rem;
+  color: var(--muted-foreground);
+  font-size: .875rem;
 }
 
 .research-section {
