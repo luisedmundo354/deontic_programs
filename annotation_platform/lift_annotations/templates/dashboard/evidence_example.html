@@ -1,0 +1,39 @@
+<div class="evidence-example" data-switch id="evidence">
+  <h2>Find evidence with EntailLab</h2>
+  <p>Natural language inference (NLI) ranks passages from the decision for each extracted claim.</p>
+  <div role="group" aria-label="Choose an extracted claim">
+    {% for example in demonstration.examples %}
+      <button class="btn" data-variant="outline" data-size="sm" data-option="{{ loop.index0 }}"
+              aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ example.name }}</button>
+    {% endfor %}
+  </div>
+  {% for example in demonstration.examples %}
+    <div data-panel="{{ loop.index0 }}" {% if not loop.first %}hidden{% endif %}>
+      <blockquote>{{ example.claim }}</blockquote>
+      <button class="btn" data-size="sm" data-reveal aria-expanded="false" aria-controls="suggestions-{{ loop.index }}">Find evidence</button>
+      <div id="suggestions-{{ loop.index }}" hidden>
+        <p class="caption">Top 3 of {{ example.total }} passages by support · Precomputed with
+          <a href="https://huggingface.co/{{ demonstration.model }}/tree/{{ demonstration.revision }}">FineCat NLI</a>
+        </p>
+        {% for candidate in example.candidates %}
+          <details class="candidate" {% if loop.first %}open{% endif %}>
+            <summary>
+              <strong>Passage {{ loop.index }}</strong>
+              {% for label in ['support', 'neutral', 'contradiction'] %}
+                <span>{{ label|capitalize }} {{ '%.1f'|format(candidate.scores[label] * 100) }}%</span>
+              {% endfor %}
+            </summary>
+            <p>{{ candidate.text }}</p>
+          </details>
+        {% endfor %}
+        <details class="reviewed-evidence">
+          <summary>Show human-reviewed relationship</summary>
+          <strong>{{ example.label|capitalize }}</strong>
+          <blockquote>{{ example.evidence }}</blockquote>
+          {% if example.label == "contradictory" %}<p>The receipt number belonged to a different beneficiary.</p>{% endif %}
+          <a href="{{ url_for('dashboard.case_detail', case_id=demonstration.case_id, tab='annotations', _anchor='annotation-' ~ example.relation_id) }}">See both passages →</a>
+        </details>
+      </div>
+    </div>
+  {% endfor %}
+</div>

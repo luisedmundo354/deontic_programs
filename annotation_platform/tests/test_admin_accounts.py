@@ -31,7 +31,7 @@ def test_admin_pages_are_private(app, client, login, assignment_id):
         assert response.status_code == 200, (path, response.text)
     for path in writes:
         assert client.post(path, data={}).status_code == 400
-    assert client.get("/").location.endswith("/admin/")
+    assert client.get("/workspace").location.endswith("/admin/")
 
 
 def test_create_account_hashes_password_and_audits_without_secrets(app, client, login):

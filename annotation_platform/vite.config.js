@@ -2,6 +2,7 @@ import { defineConfig } from 'vite';
 import tailwindcss from '@tailwindcss/vite';
 
 export default defineConfig({
+  base: "/static/dist/",
   plugins: [tailwindcss()],
   build: {
     outDir: 'lift_annotations/static/dist',
@@ -9,9 +10,10 @@ export default defineConfig({
     cssCodeSplit: false,
     rollupOptions: {
       input: {
+        dashboard: 'frontend/dashboard.js',
         annotation: 'frontend/main.js',
         admin: 'frontend/admin.js',
-        'uscis-checklist': 'frontend/uscis-checklist.js'
+        'uscis-checklist': 'frontend/uscis-checklist.js',
       },
       output: {
         entryFileNames: '[name].js',

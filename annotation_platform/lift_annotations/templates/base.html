@@ -23,8 +23,9 @@
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
 
+  {% block site_header %}
   <header class="site-header">
-    <a class="brand" href="/">{{ application_name }}</a>
+    <a class="brand" href="{{ url_for('auth.workspace') if current_user.is_authenticated else url_for('dashboard.home') }}">{{ application_name }}</a>
 
     <div class="header-right">
       {% if current_user is defined and current_user.is_authenticated %}
@@ -41,10 +42,13 @@
       {% endif %}
     </div>
   </header>
+  {% endblock %}
 
+  {% block workspace_notices %}
   {% for message in get_flashed_messages() %}
     <div class="alert site-notice" role="status">{{ message }}</div>
   {% endfor %}
+  {% endblock %}
 
   <main id="main">
     {% block content %}{% endblock %}

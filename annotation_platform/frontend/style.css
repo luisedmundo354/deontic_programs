@@ -7,6 +7,10 @@
 @import "./styles/components.css";
 @import "./styles/login.css";
 @import "./styles/landing.css";
+@import "./styles/dashboard.css";
+@import "./styles/case-explorer.css";
+@import "./styles/prolog-viewer.css";
+@import "./styles/annotation-viewer.css";
 @import "./styles/documents.css";
 @import "./styles/review.css";
 @import "./styles/admin.css";
@@ -15,3 +19,4 @@
 
 @source "../lift_annotations/templates";
 @source "./*.js";
+@source "./dashboard";

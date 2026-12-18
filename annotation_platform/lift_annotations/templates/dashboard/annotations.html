@@ -1,0 +1,42 @@
+<section class="annotation-viewer" aria-label="Human-reviewed annotations">
+  <script type="application/json" id="public-annotations">{{ review|tojson }}</script>
+  <div class="section-toolbar">
+    <div class="finding-filters" role="group" aria-label="Filter highlights">
+      <button data-finding="all" aria-pressed="true">All {{ review.entries|length }}</button>
+      {% for key, label in review.labels.items() %}
+        <button data-finding="{{ key }}" aria-pressed="false" {% if not review.counts.get(key) %}disabled{% endif %}>
+          {{ label }} {{ review.counts.get(key, 0) }}
+        </button>
+      {% endfor %}
+    </div>
+    <div class="connection-controls">
+      <button class="btn" data-size="sm" data-variant="outline" data-previous aria-label="Previous annotation">←</button>
+      <span role="status" data-position></span>
+      <button class="btn" data-size="sm" data-variant="outline" data-next aria-label="Next annotation">→</button>
+    </div>
+  </div>
+  <div class="passage-columns">
+    {% for key, title in [('original_decision','Original AAO decision'), ('extracted_facts','Extracted facts')] %}
+      <section>
+        <h2>{{ title }}</h2>
+        <div class="passage-scroll" tabindex="0" role="region" aria-label="{{ title }}" data-side="{{ key }}"></div>
+      </section>
+      {% if loop.first %}
+        <svg class="passage-connector" aria-hidden="true">
+          <defs>
+            <marker id="link-end" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+              <polygon points="0 0, 5 3, 0 6" fill="currentColor"/>
+            </marker>
+          </defs>
+          <path fill="none" stroke="currentColor" stroke-width="2" marker-end="url(#link-end)"/>
+        </svg>
+      {% endif %}
+    {% endfor %}
+  </div>
+  <p class="caption">Select a highlight to follow its link. Select again to cycle through overlapping annotations.</p>
+  <details class="case-assessment">
+    <summary>Case assessment</summary>
+    <p>{{ review.notes }}</p>
+  </details>
+  <noscript>Enable JavaScript to explore the highlights or <a href="{{ url_for('dashboard.downloads.annotations', extension='json') }}">download the annotations</a>.</noscript>
+</section>

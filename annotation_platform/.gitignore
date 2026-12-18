@@ -7,3 +7,4 @@ __pycache__/
 .pytest_cache/
 test-results/
 .deployment/
+/lift_annotations/dashboard/data/

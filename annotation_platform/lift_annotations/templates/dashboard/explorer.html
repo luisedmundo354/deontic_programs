@@ -1,0 +1,70 @@
+<section id="explore" class="explorer" aria-labelledby="explore-heading">
+  <header class="section-toolbar">
+    <h2 id="explore-heading">Explore cases</h2>
+    <details class="dashboard-menu">
+      <summary class="btn" data-variant="outline" data-size="sm">Download <span aria-hidden="true">↓</span></summary>
+      <div>
+        {% if filters %}
+          <a href="{{ url_for('dashboard.downloads.cases', **filters) }}">Filtered cases ({{ statistics.total }}) · JSON</a>
+        {% endif %}
+        <a href="{{ url_for('dashboard.downloads.cases') }}">All cases · JSON</a>
+        <a href="{{ url_for('dashboard.downloads.annotations', extension='json') }}">Annotations · JSON</a>
+        <a href="{{ url_for('dashboard.downloads.annotations', extension='zip') }}">Annotations · ZIP</a>
+        <a href="{{ release }}">Hugging Face ↗</a>
+      </div>
+    </details>
+  </header>
+  <form id="case-filters" action="{{ url_for('dashboard.home', _anchor='explore') }}" method="get" role="search">
+    <input class="input" type="search" aria-label="Search cases" name="q" maxlength="200"
+           value="{{ filters.get('q', '') }}" placeholder="Search case number, ID or facts">
+    {% for key, label, options in [
+       ('outcome', 'Disposition', outcomes),
+       ('year', 'Year', years),
+       ('class', 'Classification', classifications),
+       ('hard', 'Difficulty', {'true': 'Hard subset'}),
+       ('reviewed', 'Review', {'true': 'Reviewed', 'false': 'Unreviewed'})
+    ] %}
+      <select class="select" name="{{ key }}" aria-label="{{ label }}">
+        <option value="">{{ label }}</option>
+        {% for value in options %}
+          <option value="{{ value }}" {% if filters.get(key) == value %}selected{% endif %}>{{ options[value] if options is mapping else value }}</option>
+        {% endfor %}
+      </select>
+    {% endfor %}
+    <button type="submit" class="btn" data-size="sm">Search</button>
+    {% if filters %}<a class="reset-filters" href="{{ url_for('dashboard.home', _anchor='explore') }}">Clear</a>{% endif %}
+  </form>
+  <table class="case-table">
+    <thead>
+      <tr><th>Case number</th><th>Year</th><th>Disposition</th><th>Classification</th><th>Review</th></tr>
+    </thead>
+    <tbody>
+      {% for case in cases %}
+        <tr>
+          <td>
+            <a class="case-link" href="{{ url_for('dashboard.case_detail', case_id=case.identifier, **filters) }}">{{ case.case_number }}</a>
+            {% if case.hard %}<span class="hard-marker">Hard</span>{% endif %}
+          </td>
+          <td>{{ case.year }}</td>
+          <td><span class="outcome {{ case.outcome|lower }}">{{ case.outcome }}</span></td>
+          <td>{{ classifications[case.classification] }}</td>
+          <td>
+            {% if case.reviewed %}
+              <a href="{{ url_for('dashboard.case_detail', case_id=case.identifier, tab='annotations', **filters) }}" aria-label="View review of {{ case.case_number }}">Review →</a>
+            {% else %}<span class="no-review" aria-label="Unreviewed">—</span>{% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% if cases %}
+    <nav class="pagination" aria-label="Explorer pages">
+      <span>{{ start + 1 }}–{{ start + cases|length }} of {{ statistics.total }} {{ 'case' if statistics.total == 1 else 'cases' }}</span>
+      {% if page > 1 %}<a href="{{ url_for('dashboard.home', page=page - 1, _anchor='explore', **filters) }}">← Previous</a>{% endif %}
+      <span>{{ page }} / {{ last_page }}</span>
+      {% if page < last_page %}<a href="{{ url_for('dashboard.home', page=page + 1, _anchor='explore', **filters) }}">Next →</a>{% endif %}
+    </nav>
+  {% else %}
+    <p class="empty-cases">No matching cases. <a href="{{ url_for('dashboard.home', _anchor='explore') }}">Clear filters</a></p>
+  {% endif %}
+</section>

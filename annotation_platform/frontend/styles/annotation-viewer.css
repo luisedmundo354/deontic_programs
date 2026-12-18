@@ -1,0 +1,177 @@
+.annotation-viewer :is([data-label="supported"], [data-finding="supported"]),
+.annotation-viewer[data-label="supported"] {
+  --shade: #ddf1e3;
+  --mark: #166447;
+}
+
+.annotation-viewer :is([data-label="contradictory"], [data-finding="contradictory"]),
+.annotation-viewer[data-label="contradictory"] {
+  --shade: #fce0dd;
+  --mark: #a5342c;
+}
+
+.annotation-viewer :is([data-label="missing"], [data-finding="missing"]),
+.annotation-viewer[data-label="missing"] {
+  --shade: #d2edee;
+  --mark: #17636e;
+}
+
+.annotation-viewer :is([data-label="unsupported"], [data-finding="unsupported"]),
+.annotation-viewer[data-label="unsupported"] {
+  --shade: #ffedc3;
+  --mark: #864e06;
+}
+
+.finding-filters, .connection-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .4rem;
+  font-size: .8rem;
+}
+
+.finding-filters button {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  padding: .46rem .62rem;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  background: white;
+}
+
+.finding-filters [aria-pressed="true"] {
+  border-color: var(--mark, var(--ink));
+  color: var(--mark, var(--ink));
+  background: var(--shade, #e9eef2);
+}
+
+.finding-filters button:not(:first-child)::before {
+  content: '';
+  width: .48rem;
+  height: .48rem;
+  border-radius: 1px;
+  background: var(--mark);
+}
+
+.finding-filters button:disabled {
+  opacity: .6;
+  cursor: default;
+}
+
+.connection-controls span {
+  min-width: 9rem;
+  color: var(--mark);
+  font-weight: 550;
+  text-align: center;
+}
+
+.passage-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 3rem minmax(0, 1fr);
+  margin-block: 1rem .6rem;
+}
+
+.passage-columns section, .case-assessment {
+  background: white;
+  border-radius: var(--radius);
+  border: 1px solid var(--line);
+  min-width: 0;
+}
+
+.passage-columns h2 {
+  padding: .7rem 1rem;
+  font-size: .9rem;
+  color: #284e7c;
+  border-bottom: 1px solid var(--line);
+}
+
+.passage-columns section:last-child h2 {
+  color: #684486;
+}
+
+.passage-scroll {
+  height: clamp(20rem, 55vh, 44rem);
+  overflow-y: auto;
+  overflow-wrap: anywhere;
+  padding: 1rem 1.15rem;
+  font-size: .96rem;
+  line-height: 1.8;
+}
+
+.passage-scroll p + p {
+  margin-top: 1em;
+}
+
+.passage-connector {
+  width: 100%;
+  height: 100%;
+  color: var(--mark);
+  pointer-events: none;
+}
+
+.marked-passage {
+  display: inline;
+  text-align: left;
+  color: inherit;
+  font: inherit;
+  background: var(--shade);
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.marked-passage[aria-disabled="true"] {
+  background: transparent;
+  cursor: text;
+}
+
+.marked-passage[aria-disabled="false"]:hover, .marked-passage.current-passage {
+  box-shadow: 0 1.5px var(--mark);
+}
+
+.marked-passage.current-passage {
+  background: color-mix(in srgb, var(--shade) 85%, var(--mark));
+}
+
+.annotation-viewer .caption {
+  font-size: .8rem;
+}
+
+.case-assessment {
+  margin-top: 1rem;
+  padding: .9rem 1rem;
+}
+
+.case-assessment summary {
+  font-weight: 550;
+}
+
+.case-assessment p {
+  margin-top: .8rem;
+  line-height: 1.7;
+  white-space: pre-wrap;
+}
+
+@media (max-width: 48rem) {
+  .passage-columns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: .8rem;
+  }
+
+  .passage-connector {
+    display: none;
+  }
+
+  .passage-scroll {
+    height: clamp(11rem, 29vh, 22rem);
+    padding: .75rem;
+    font-size: .9rem;
+  }
+
+  .finding-filters button {
+    padding-inline: .4rem;
+  }
+}

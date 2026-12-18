@@ -1,0 +1,75 @@
+{
+  "case_id": "uscis_aee8e304",
+  "model": "dleemiller/finecat-nli-v2-xs",
+  "revision": "93ff5867c4ca614e6fc7a1f39464404c03a5930b",
+  "examples": [
+    {
+      "name": "Certification deadline",
+      "claim": "The labor certification was valid until March 7, 2017",
+      "relation_id": "2c8db1c2-87d4-40e2-9078-b2e5cf2ae8d9",
+      "label": "supported",
+      "evidence": "the labor\ncertification was valid until March 7, 2017",
+      "total": 23,
+      "candidates": [
+        {
+          "text": "See 20 C.F.R. § 656.30(b)(l). Any\nlabor certification approved on or after July 16, 2007, expires 180 calendar days after certification\nunless the employer uses the labor certification prior to expiration in support of an I-140 petition\nfiled with USCIS. Id. In this case the Petitioner's labor certification application (ETA Form 9089)\nwas certified by the DOL on September 8, 20 I 6. Under the above regulation, therefore, the labor\ncertification was valid until March 7, 2017, and would remain valid only if filed in support of an\nI-140 petition submitted to USCIS by that date.",
+          "scores": {
+            "support": 0.553687334060669,
+            "neutral": 0.41553086042404175,
+            "contradiction": 0.030781826004385948
+          }
+        },
+        {
+          "text": "As such, it appears\nthat the Petitioner did not file the labor certification with an 1-140 petition until May 15, 20 I 7; at\nwhich time the labor certification was expired. An 1-140 petition for advanced degree professional\nclassification filed without a valid labor certification must be denied. See 8 C.F.R. § 204.5(a)(2).",
+          "scores": {
+            "support": 0.0675092414021492,
+            "neutral": 0.26733168959617615,
+            "contradiction": 0.6651590466499329
+          }
+        },
+        {
+          "text": "The I-140 petition in this case was received and processed by the Texas Service Center (TSC) on\nMay 15, 2017. A photocopy of the labor certification with signatures of the Petitioner, the\nBeneficiary, and the Preparer, all dated May 8, 2017, accompanied the petition. In a communication\nwith the TSC, however, the Petitioner claimed that it filed an 1-140 petition with an original labor\ncertification for the same Beneficiary on March 1, 2017.",
+          "scores": {
+            "support": 0.06399142742156982,
+            "neutral": 0.787430465221405,
+            "contradiction": 0.14857803285121918
+          }
+        }
+      ]
+    },
+    {
+      "name": "Mailing date",
+      "claim": "USCIS records show that the particular Form I-140 referenced there was mailed on March 7, 2017",
+      "relation_id": "9ef173cb-352c-5e02-abe2-2700b0a0d4d1",
+      "label": "contradictory",
+      "evidence": "This receipt number is for a Form 1-140 petition filed by the Petitioner on behalf of a different beneficiary.\n3 Because the Petitioner mailed the 1-140 petition with the receipt number\nby same-day service, our\nrecords also show that USCIS received and date-stamped it as properly filed on March 7, 20 I 7.",
+      "total": 23,
+      "candidates": [
+        {
+          "text": "See 20 C.F.R. § 656.30(b)(l). Any\nlabor certification approved on or after July 16, 2007, expires 180 calendar days after certification\nunless the employer uses the labor certification prior to expiration in support of an I-140 petition\nfiled with USCIS. Id. In this case the Petitioner's labor certification application (ETA Form 9089)\nwas certified by the DOL on September 8, 20 I 6. Under the above regulation, therefore, the labor\ncertification was valid until March 7, 2017, and would remain valid only if filed in support of an\nI-140 petition submitted to USCIS by that date.",
+          "scores": {
+            "support": 0.48170900344848633,
+            "neutral": 0.40689074993133545,
+            "contradiction": 0.11140026152133942
+          }
+        },
+        {
+          "text": "Immigration and Nationality Act\n(the Act) section 203(b)(2), 8 U.S.C. § 1153(b)(2). This employment-based \"EB-2\" immigrant\nclassification allows a U.S. employer to sponsor a professional with an advanced degree for lawful\npermanent resident status.\nThe Director of the Texas Service Center denied the petition on the ground that the Petitioner did not\nestablish that it had a bona.fide job offer of full-time permanent employment for the Beneficiary.",
+          "scores": {
+            "support": 0.35290244221687317,
+            "neutral": 0.539906919002533,
+            "contradiction": 0.10719060897827148
+          }
+        },
+        {
+          "text": "The Petitioner\nsubsequently provided a copy of a Federal Express shipping label, claiming that it showed the 1-140\npetition for this Beneficiary was mailed on February 28, 2017, and delivered to USCIS on March 1,\n2017. On March 22, 2017, the Petitioner provided a partial copy of unprocessed check #4311 with\nthe company name and bank account number ending in *3510 printed on the face, and the notation\n\"Fee 1-140\nprinted in the memo line .. The Petitioner claimed that the 1-140 petition\nfor the instant Beneficiary was previously \" filed with another applicant The\nPetitioner also submitted a complete copy of unprocessed check #4311 in the amount of $700.00,\ndated February 24, 2017, along with a partial bank statement for the account number ending in\n*3510, which showed that check #4311 was processed on March 2, 2017.",
+          "scores": {
+            "support": 0.34589555859565735,
+            "neutral": 0.35455021262168884,
+            "contradiction": 0.2995541989803314
+          }
+        }
+      ]
+    }
+  ]
+}

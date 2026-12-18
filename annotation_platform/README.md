@@ -28,6 +28,32 @@ and assign source–representation pairs for review. See the
 Native development uses Flask. Docker runs the Gunicorn application and
 the database migration release process.
 
+## USCIS Dashboard
+
+The [public dashboard](https://deonticbench-annotations-314d9e7e9dc2.herokuapp.com/) explores 507 decisions in [DeonticBench v2](https://huggingface.co/datasets/gydou/DeonticBench/tree/v2.0/uscis-aao) (CC BY 4.0). The [paper](https://arxiv.org/html/2604.04443v2#A4.SS1) describes extraction and validation. The 30 human-reviewed entailment annotations are available in the explorer. [EntailLab](https://deonticbench-annotations-314d9e7e9dc2.herokuapp.com/entaillab) provides the workspace sign-in link.
+
+### Prepare the public data
+
+From this directory, run these commands once before starting Flask, running the tests or building the Docker image. The preparation script uses the published review export in the repository and downloads two checksum-pinned Parquet files. It creates a read-only snapshot in `lift_annotations/dashboard/data/`. Regenerate it before building a new release.
+
+~~~bash
+conda run -n calibration_env python -m pip install -r tools/dashboard/requirements.txt
+conda run -n calibration_env python -m tools.dashboard.prepare_dataset
+~~~
+
+The checked-in link map contains verified USCIS decision PDFs. Pass `--refresh-links` to recheck them. The NLI demonstration uses saved FineCat scores. To reproduce those scores, configure the existing evidence model as described in [deployment](DEPLOYMENT.md#AAO-evidence-scoring), run `python -m tools.dashboard.prepare_evidence_example` and rebuild the snapshot.
+
+### Verify reference programs
+
+Each public program runs in a fresh browser worker with [SWI-Prolog WebAssembly](https://github.com/SWI-Prolog/npm-swipl-wasm). The runner checks the case ID and exact source hash, limits the program to 128 lines and 8 KiB, and terminates execution after five seconds. Only the released programs and fixed queries are available. The displayed checks repeat the predicates reached by the common decision rule. The release contains no user-editable program endpoint.
+
+To verify the full set, use SWI-Prolog and a running local dashboard. The browser test also needs the Node `playwright` package and its Chromium installation.
+
+~~~bash
+node tools/dashboard/verify_browser.cjs http://127.0.0.1:5000 instance/browser-results.json
+conda run -n calibration_env python -m tools.dashboard.verify_programs --browser-results instance/browser-results.json
+~~~
+
 ## First local setup
 
 From this directory, for a fresh setup only. These packages are already installed

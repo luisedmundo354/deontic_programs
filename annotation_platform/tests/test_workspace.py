@@ -9,7 +9,7 @@ def boot(page):
     return json.loads(re.search(r'<script id="review-data" type="application/json">(.*?)</script>',page.text,re.S).group(1))
 
 def test_public_homepage_shows_symbolic_reasoning_application(client):
-    response = client.get("/")
+    response = client.get("/entaillab")
     assert response.status_code == 200
     for target in (
         "<title>EntailLab</title>", "<h1>EntailLab</h1>", "EntailLab in DeonticBench",
@@ -28,11 +28,11 @@ def test_public_homepage_shows_symbolic_reasoning_application(client):
                          "facts_stage2_verification_prompt.txt", "label-leakage.md"):
         assert removed_link not in response.text
 
-def test_dashboard_and_workspace_are_private(app, client, login, assignment_id):
+def test_documents_and_workspace_are_private(app, client, login, assignment_id):
     assert client.get('/documents').status_code==302
     assert "<title>Sign in · EntailLab</title>" in client.get("/login").text
     login()
-    assert client.get("/").location.endswith("/documents")
+    assert client.get("/workspace").location.endswith("/documents")
     assert '<title>Your documents · EntailLab</title>' in client.get('/documents').text
     page=client.get('/review/'+assignment_id)
     assert page.status_code==200

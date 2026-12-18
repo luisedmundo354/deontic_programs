@@ -1,7 +1,6 @@
 """Application factory for the standalone annotation platform."""
 from pathlib import Path
-from flask import Flask, jsonify, redirect, render_template, request, url_for
-from flask_login import current_user
+from flask import Flask, jsonify, redirect, request
 from flask_wtf.csrf import CSRFError, CSRFProtect
 from sqlalchemy import text
 from sqlalchemy.exc import SQLAlchemyError
@@ -25,6 +24,7 @@ def create_app(test_config=None):
     init_database(app)
     CSRFProtect(app)
     from .auth import init_auth
+    from .dashboard.views import dashboard
     from .api import api
     from .admin import admin
     from .preparation.config import editor_settings
@@ -44,12 +44,8 @@ def create_app(test_config=None):
     app.extensions["admin_editor"] = editor_settings()
     app.jinja_env.globals.update(inclusion_decisions=INCLUSION_DECISIONS, source_reference=source_reference)
     register_commands(app)
-    @app.get("/")
-    def index():
-        if not current_user.is_authenticated:
-            return render_template("landing.html")
-        endpoint = "admin.overview" if current_user.role == "admin" else "work.documents"
-        return redirect(url_for(endpoint))
+    app.register_blueprint(dashboard)
+
     @app.get("/health")
     def health():
         try:

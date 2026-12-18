@@ -1,0 +1,54 @@
+{% macro filter_link(key, value) -%}
+  {{ url_for('dashboard.home', **dict(filters, **{key: '' if filters.get(key) == value else value})) }}
+{%- endmacro %}
+{% if filters %}
+  <div class="active-filters">
+    <strong>Filtered by</strong>
+    {% if filters.q %}<span>“{{ filters.q }}”</span>{% endif %}
+    {% if filters.outcome %}<span>{{ filters.outcome }}</span>{% endif %}
+    {% if filters.year %}<span>{{ filters.year }}</span>{% endif %}
+    {% if filters.get('class') %}<span>{{ classifications[filters['class']] }}</span>{% endif %}
+    {% if filters.hard %}<span>Hard subset</span>{% endif %}
+    {% if filters.reviewed %}<span>{{ 'Reviewed' if filters.reviewed == 'true' else 'Unreviewed' }}</span>{% endif %}
+    <a href="{{ url_for('dashboard.home') }}">Clear</a>
+  </div>
+{% endif %}
+<section aria-label="Case statistics" class="dataset-overview">
+  <div class="summary-numbers">
+    {% for label, value, href in [
+      ('Case' if statistics.total == 1 else 'Cases', statistics.total, url_for('dashboard.home')),
+      ('Hard case' if statistics.hard == 1 else 'Hard cases', statistics.hard, filter_link('hard', 'true')),
+      ('Human-reviewed', statistics.reviewed, filter_link('reviewed', 'true')),
+      ('Open-texture', statistics.open_texture, filter_link('class', 'open_texture'))
+    ] %}
+      <a href="{{ href }}"><strong>{{ value }}</strong>{{ label }}</a>
+    {% endfor %}
+  </div>
+  <div class="overview-charts">
+    <figure>
+      <figcaption>Disposition</figcaption>
+      {% for outcome in outcomes %}
+        {% set count = statistics.outcomes[outcome] %}
+        <a class="distribution-row" href="{{ filter_link('outcome', outcome) }}">
+          <span>{{ outcome }}</span>
+          <span class="bar-track"><i style="width: {{ 100 * count / (statistics.total or 1) }}%"></i></span>
+          <strong>{{ count }}</strong>
+        </a>
+      {% endfor %}
+    </figure>
+    <figure>
+      <figcaption>Cases by decision year</figcaption>
+      <div class="year-chart">
+        {% set maximum = statistics.years.values()|max or 1 %}
+        {% for year in years|reverse %}
+          {% set count = statistics.years[year] %}
+          <a href="{{ filter_link('year', year) }}" aria-label="{{ year }} · {{ count }} {{ 'case' if count == 1 else 'cases' }}" title="{{ year }} · {{ count }} {{ 'case' if count == 1 else 'cases' }}">
+            <span>{{ count }}</span>
+            <i style="height: {{ [64 * count / maximum, 1]|max if count else 0 }}px"></i>
+            <span>{{ year }}</span>
+          </a>
+        {% endfor %}
+      </div>
+    </figure>
+  </div>
+</section>

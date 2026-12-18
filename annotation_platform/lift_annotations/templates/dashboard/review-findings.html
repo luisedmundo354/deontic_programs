@@ -1,0 +1,34 @@
+<section class="review-findings" id="entailment">
+  <div>
+    <h2>Entailment annotation</h2>
+    <p>A human reviewer checked and approved the final entailment annotations for 30 sampled decisions.</p>
+    <div class="example-pair" data-switch>
+      <div role="group" aria-label="Example relationships">
+        {% for example in demonstration.examples %}
+          <button type="button" data-option="{{ loop.index0 }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">{{ example.label|capitalize }}</button>
+        {% endfor %}
+      </div>
+      {% for example in demonstration.examples %}
+        <div data-panel="{{ loop.index0 }}" {% if not loop.first %}hidden{% endif %}>
+          <p><small>Original decision</small>{{ example.evidence }}</p>
+          <p><small>Extracted claim</small>{{ example.claim }}</p>
+          {% if example.label == "contradictory" %}<p>The receipt belonged to a different beneficiary.</p>{% endif %}
+          <a href="{{ url_for('dashboard.case_detail', case_id=demonstration.case_id, tab='annotations', _anchor='annotation-' ~ example.relation_id) }}">View linked passages →</a>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+  <figure>
+    <figcaption>Decisions with each finding · 30 reviewed</figcaption>
+
+    {% for label, name in [('supported', 'Supported claims'), ('missing', 'Missing information'), ('unsupported', 'Unsupported claims'), ('contradictory', 'Contradictions')] %}
+      <div class="distribution-row">
+        <span>{{ name }}</span>
+        <span class="bar-track"><i style="width: {{ 100 * findings[label] / 30 }}%"></i></span>
+        <strong>{{ findings[label] }}</strong>
+      </div>
+    {% endfor %}
+    <p class="caption">Categories overlap. A discrepancy may leave the disposition unchanged.</p>
+    <a href="{{ url_for('dashboard.home', reviewed='true', _anchor='explore') }}">Explore all 30 reviews →</a>
+  </figure>
+</section>

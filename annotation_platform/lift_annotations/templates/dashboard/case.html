@@ -1,0 +1,45 @@
+{% extends "dashboard/base.html" %}
+{% block title %}{{ case.case_number }} · USCIS Dashboard{% endblock %}
+{% block dashboard_content %}
+{% macro case_url(item, section='case') -%}
+  {{ url_for('dashboard.case_detail', case_id=item.identifier, tab=section, **filters) }}
+{%- endmacro %}
+<header class="case-header">
+  <div class="section-toolbar">
+    <a href="{{ url_for('dashboard.home', page=page, _anchor='explore', **filters) }}">← Back to cases</a>
+    <div class="inline-actions">
+      {% if case.pdf_url %}<a href="{{ case.pdf_url }}">Original PDF ↗</a>{% endif %}
+      <a class="btn" data-variant="outline" data-size="sm" href="{{ url_for('dashboard.downloads.single_case', case_id=case.identifier) }}">Download JSON</a>
+    </div>
+  </div>
+  <h1>{{ case.case_number }} <span class="outcome {{ case.outcome|lower }}">{{ case.outcome }}</span></h1>
+  <p class="caption">{{ case.identifier }} · {{ case.decision_date }} · {{ classifications[case.classification] }}{% if case.hard %} · Hard subset{% endif %}{% if case.reviewed %} · Human-reviewed{% endif %}</p>
+</header>
+<nav class="case-tabs" aria-label="Case sections">
+  {% for key, name in [('case','Case'), ('authorities','Authorities'), ('prolog','Prolog'), ('annotations','Annotations')] %}
+    {% if key != 'annotations' or case.reviewed %}
+      <a href="{{ case_url(case, key) }}" {% if tab == key %}aria-current="page"{% endif %}>{{ name }}</a>
+    {% endif %}
+  {% endfor %}
+</nav>
+{% if tab == 'case' %}
+  <article class="case-prose">
+    <h2>Extracted facts</h2>
+    <p>{{ record.text }}</p>
+    <h2>Question</h2>
+    <p>{{ record.question }}</p>
+    <h2>Reference answer</h2>
+    <p>{{ record.label }}</p>
+  </article>
+{% elif tab == 'authorities' %}
+  {% include "dashboard/authorities.html" %}
+{% elif tab == 'prolog' %}
+  {% include "dashboard/program.html" %}
+{% elif tab == 'annotations' %}
+  {% include "dashboard/annotations.html" %}
+{% endif %}
+<nav class="case-neighbors" aria-label="Case navigation">
+  {% if previous_case %}<a href="{{ case_url(previous_case, tab if tab != 'annotations' or previous_case.reviewed else 'case') }}">← Previous case</a>{% endif %}
+  {% if next_case %}<a href="{{ case_url(next_case, tab if tab != 'annotations' or next_case.reviewed else 'case') }}">Next case →</a>{% endif %}
+</nav>
+{% endblock %}

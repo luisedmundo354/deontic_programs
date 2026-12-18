@@ -97,3 +97,75 @@
     gap: clamp(2rem, 5vw, 4.5rem);
   }
 }
+
+.evidence-example [role="group"] {
+  margin-block: 1rem;
+}
+
+.evidence-example blockquote {
+  padding: .6rem 1rem;
+  border-inline-start: 2px solid #4a8b81;
+  background: #f0f6f5;
+  margin-block: .8rem;
+}
+
+.evidence-example .caption, .candidate {
+  font-size: .88rem;
+  margin-top: .8rem;
+  color: var(--muted-foreground);
+}
+
+.evidence-example .caption a {
+  text-decoration: underline;
+}
+
+.candidate, .reviewed-evidence {
+  border-top: 1px solid var(--border);
+  padding-block: .65rem;
+}
+
+.candidate summary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: .4rem 1rem;
+}
+
+.candidate strong {
+  margin-right: auto;
+}
+
+.candidate summary::after {
+  content: '+';
+}
+
+.candidate[open] summary::after {
+  content: '−';
+}
+
+.candidate p {
+  margin-top: .5rem;
+  color: var(--foreground);
+  max-width: 90ch;
+}
+
+.reviewed-evidence summary {
+  margin-bottom: .8rem;
+  color: #12655d;
+  font-weight: 550;
+}
+
+@media (max-width: 42rem) {
+  .candidate summary {
+    font-size: .78rem;
+    flex-direction: column;
+    position: relative;
+    align-items: start;
+  }
+
+  .candidate summary::after {
+    position: absolute;
+    right: .5rem;
+    top: 0;
+  }
+}

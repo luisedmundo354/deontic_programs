@@ -1,9 +1,13 @@
 # Heroku deployment and operations
 
-Run commands from the annotation_platform directory. The annotation workspace
-is live as `deonticbench-annotations`, release **v17**, with migration
-`0006`. The release added the compact Highlights table and cleared the
-approved mock judgments. The source package and all 99 formal code drafts
+Run these commands from the `annotation_platform` directory. Before building
+either image, [prepare the public USCIS dashboard data](README.md#prepare-the-public-data).
+The image build checks for all six assets. Test the public root, a program and
+a reviewed case in addition to the database health check.
+
+The following rollout notes document previous releases of the application.
+Release v17 used migration `0006`. It added the compact Highlights table
+and cleared the approved mock judgments. The source package and all 99 formal code drafts
 were preserved. Use the upgrade section below for subsequent releases of
 this existing app. The numbered first-deployment sections describe a fresh
 installation.

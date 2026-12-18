@@ -24,10 +24,16 @@ def init_auth(app):
         return redirect(url_for("auth.login"))
     app.register_blueprint(auth)
 
+@auth.get("/workspace")
+@login_required
+def workspace():
+    endpoint = "admin.overview" if current_user.role == "admin" else "work.documents"
+    return redirect(url_for(endpoint))
+
 @auth.route("/login", methods=["GET", "POST"])
 def login():
     if current_user.is_authenticated:
-        return redirect(url_for("index"))
+        return redirect(url_for("auth.workspace"))
     error = None
     if request.method == "POST":
         username = request.form.get("username", "").strip()
@@ -37,7 +43,7 @@ def login():
         if user and user.active and correct:
             session.clear()
             login_user(user)
-            return redirect(url_for("index"))
+            return redirect(url_for("auth.workspace"))
         error = "The username or password wasn't recognized."
     return render_template("login.html", error=error)
 

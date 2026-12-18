@@ -1,0 +1,23 @@
+<section class="guided-program program-panel" data-program="{{ demonstration.case_id }}" data-answer="{{ example_case.label }}" aria-label="Example program">
+  <div>
+    <h2>Executable reasoning</h2>
+    <p>Did the disputed filing date require further review?</p>
+    <a href="{{ url_for('dashboard.case_detail', case_id=demonstration.case_id, tab='prolog') }}">Open the complete program →</a>
+  </div>
+  <div class="program-sample">
+    <small>From NOV292018_01B5203</small>
+    <code>{{ remand_clause }}</code>
+    <div class="inline-actions">
+      <button class="btn" data-size="sm" data-run disabled>Run program ▷</button>
+      <strong data-output></strong>
+      <span role="status" data-execution-status>SWI-Prolog · In your browser</span>
+    </div>
+  </div>
+</section>
+<section class="dashboard-tool section-toolbar">
+  <div>
+    <h2>EntailLab</h2>
+    <p>Compare extracted claims with source passages and inspect NLI suggestions.</p>
+  </div>
+  <a class="btn" data-variant="outline" href="{{ url_for('dashboard.entaillab') }}">Explore EntailLab →</a>
+</section>

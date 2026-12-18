@@ -1,0 +1,18 @@
+{% extends "dashboard/base.html" %}
+{% block dashboard_content %}
+<header class="dashboard-intro">
+  <h1>USCIS-AAO</h1>
+  <p>Immigration appeals before the Administrative Appeals Office · <a href="https://guangyaodou.github.io/DeonticBench/">DeonticBench v2</a></p>
+  <details class="dataset-definitions">
+    <summary>About the subsets</summary>
+    <p><strong>Hard</strong> cases challenged at least one model run and passed further review.
+       <strong>Open-texture</strong> cases require judgment under a standard without a fixed threshold.
+       <strong>Human-reviewed</strong> identifies decisions with published passage annotations. The subsets overlap.</p>
+  </details>
+</header>
+{% include "dashboard/statistics.html" %}
+{% include "dashboard/explorer.html" %}
+{% include "dashboard/methodology.html" %}
+{% include "dashboard/review-findings.html" %}
+{% include "dashboard/interactive-examples.html" %}
+{% endblock %}

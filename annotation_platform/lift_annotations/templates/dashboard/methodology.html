@@ -1,0 +1,28 @@
+<section class="methodology" id="methodology" aria-labelledby="method-heading">
+  <div class="section-toolbar">
+    <h2 id="method-heading">Dataset preparation</h2>
+    <a href="{{ paper }}#A4.SS1">Methods in the paper ↗</a>
+  </div>
+  {% set example = demonstration.examples[0] %}
+  {% set stages = [
+    ('AAO decision', 'The law section supplies the authorities. The introduction and analysis provide the factual record.', example.evidence),
+    ('Extraction', 'A sentence filter flags possible leakage. GPT-5 mini drafts the facts and preserves who said what.', example.claim),
+    ('Verification', 'GPT-5.4 checks the draft against the source for omissions, attribution errors and clues to the outcome.', 'Did March 7 refer to the certification deadline or the filing date?'),
+    ('Human review', 'A reviewer screened each narrative for outcome clues without seeing the decision. The release audit then checked every case against its source.', 'Certification deadline · Supported')
+  ] %}
+  <div class="stage-switch" data-switch>
+    <div role="group" aria-label="Preparation stages">
+      {% for name, description, excerpt in stages %}
+        <button type="button" data-option="{{ loop.index0 }}" aria-pressed="{{ 'true' if loop.first else 'false' }}">
+          <span>{{ loop.index }}</span> {{ name }}
+        </button>
+      {% endfor %}
+    </div>
+    {% for name, description, excerpt in stages %}
+      <div class="stage-description" data-panel="{{ loop.index0 }}" {% if not loop.first %}hidden{% endif %}>
+        <p>{{ description }}</p>
+        <div><small>{{ 'Illustrative check' if loop.index == 3 else 'Example · NOV292018_01B5203' }}</small>{{ excerpt }}</div>
+      </div>
+    {% endfor %}
+  </div>
+</section>

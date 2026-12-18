@@ -13,7 +13,8 @@
   },
   "dependencies": {
     "@recogito/text-annotator": "4.3.7",
-    "basecoat-css": "1.1.0"
+    "basecoat-css": "1.1.0",
+    "swipl-wasm": "8.3.1"
   },
   "devDependencies": {
     "@tailwindcss/vite": "4.3.5",

@@ -1,0 +1,31 @@
+<section data-program="{{ case.identifier }}" data-answer="{{ record.label }}" class="program-panel">
+  <div class="section-toolbar">
+    <h2>Reference program</h2>
+    <div class="inline-actions">
+      <a href="{{ url_for('dashboard.downloads.program', case_id=case.identifier) }}">Download .pl</a>
+      <button type="button" class="btn" data-run disabled>Run program <span aria-hidden="true">▷</span></button>
+    </div>
+  </div>
+  <div class="program-layout">
+    <pre class="program-source" tabindex="0" aria-label="Published Prolog source"><code>
+      {%- for line in record.reference_prolog.splitlines(keepends=true) -%}
+        {% set predicate = line.split(':-', 1)[0].strip().rstrip('.') -%}
+        <span class="source-line{% if line.lstrip().startswith('%') %} comment-line{% endif %}"{% if predicate in ('remand_required', 'eligibility_met') %} data-definition="{{ predicate }}"{% endif %}>{{ line }}</span>
+      {%- endfor -%}
+    </code></pre>
+    <aside class="program-results">
+      <h3>Decision checks</h3>
+      <button type="button" data-check="remand" data-predicate="remand_required" disabled>Remand required <strong>—</strong></button>
+      <button type="button" data-check="eligibility" data-predicate="eligibility_met" disabled>Eligibility met <strong>—</strong></button>
+      <div class="result-row">Program result <strong data-output>—</strong></div>
+      <div class="result-row">Reference answer <strong>{{ record.label }}</strong></div>
+      <p role="status" data-execution-status>Runs locally in your browser.</p>
+      <details>
+        <summary>How the decision works</summary>
+        <p>The program checks remand first. If remand fails, it tests eligibility. A successful eligibility check returns Accepted. If both checks fail, it returns Dismissed.</p>
+        <p>Select a check to locate its definition.</p>
+        <a href="{{ url_for('static', filename='research/swipl-license.txt') }}">SWI-Prolog license</a>
+      </details>
+    </aside>
+  </div>
+</section>
